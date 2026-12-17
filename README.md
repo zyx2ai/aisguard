@@ -1,4 +1,4 @@
-# AxisGuard — CTbot-PA12CF 油气管道原位巡检机器人
+# AisGuard — CTbot-PA12CF 油气管道原位巡检机器人
 
 基于链式磁轮机构（Chain-Type Magnetic Wheeled Robot, CTbot）设计的油气管道原位巡检系统，包含 **PA12-CF 拓扑减重 3D CAD 装配体（488.2 g）**、**静应力有限元 FEA 验证** 以及 **Three.js PBR 物理真实感 WebGL 巡检仿真演示**。
 
@@ -71,7 +71,7 @@
 ## 五、部署到 Cloudflare Pages 与本地运行
 
 ### Cloudflare Pages 静态部署（零构建步骤）
-1. 登录 Cloudflare Dashboard → **Workers & Pages** → **Create** → **Pages** → **Connect to Git**，选择本仓库 `johnsonchen1997/axisguard`。
+1. 登录 Cloudflare Dashboard → **Workers & Pages** → **Create** → **Pages** → **Connect to Git**，选择本仓库 `zyx2ai/aisguard`。
 2. 构建配置：
    - **Production branch**: `main`
    - **Framework preset**: `None`
