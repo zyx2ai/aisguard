@@ -728,9 +728,197 @@ export function createPipelineEnvironment() {
     }
   }
 
+  // =========================================================================
+  // 6. MULTI-SENSOR OIL & GAS NDT PHYSICS MODEL (API 570 / ASME B31G)
+  //    Pipe spec: DN125 Sch 40 API 5L X52 Carbon Steel (t_nom = 6.55 mm, t_min = 4.50 mm, MAOP = 6.4 MPa)
+  // =========================================================================
+  const T_NOM_MM = 6.55;
+  const T_CRIT_MM = 4.50;
+
+  const NDT_ANOMALIES = [
+    {
+      id: 'EXT-UT-01',
+      path: 'ext',
+      sCenter: 2.25,
+      sigma: 0.28,
+      chainageM: 2.25,
+      clockPos: '12:00',
+      severity: 'advisory',
+      typeEn: 'Subsurface Internal Corrosion (Hidden to Camera)',
+      typeZh: '管壁内腐蚀减薄（外视角不可见，UT/MFL 检出）',
+      methodEn: 'UT + MFL',
+      methodZh: '超声测厚 + 漏磁',
+      utDropMm: 1.93,     // 6.55 -> 4.62 mm (-29.5%)
+      mflPeakMt: 3.85,
+      ch4PeakPpm: 0,
+      h2sPeakPpm: 0,
+      tempDeltaC: 0.4,
+      actionEn: 'Monitor / Schedule Recoat (API 570)',
+      actionZh: '列入监测 / 计划防腐复检 (API 570)',
+    },
+    {
+      id: 'EXT-GAS-02',
+      path: 'ext',
+      sCenter: EXT_S3 + 0.25, // Bolted flange gasket center
+      sigma: 0.34,
+      chainageM: Number((EXT_S3 + 0.25).toFixed(2)),
+      clockPos: '12:00',
+      severity: 'warning',
+      typeEn: 'Flange Gasket Fugitive Micro-Leak (CH₄/H₂S)',
+      typeZh: '螺栓法兰垫片微泄漏（CH₄/H₂S 气体 + 焦汤降温）',
+      methodEn: 'MEMS Gas + IR + MFL',
+      methodZh: '气体嗅探 + 红外 + 漏磁',
+      utDropMm: -1.8,     // Flange collar thicker echo (+1.8 mm)
+      mflPeakMt: 4.90,    // Magnetic gap step at flange gasket
+      ch4PeakPpm: 1820,   // 3.64% LEL
+      h2sPeakPpm: 4.4,
+      tempDeltaC: -3.6,   // Joule-Thomson expansion cooling at leak!
+      actionEn: 'Torque Bolts / Replace Gasket (LDAR)',
+      actionZh: '紧固法兰螺栓 / 更换密封垫片 (LDAR)',
+    },
+    {
+      id: 'EXT-ELB-03',
+      path: 'ext',
+      sCenter: EXT_S7 + 2.15, // 90° elbow extrados
+      sigma: 0.42,
+      chainageM: Number((EXT_S7 + 2.15).toFixed(2)),
+      clockPos: '03:00',
+      severity: 'advisory',
+      typeEn: '90° Elbow Extrados Flow Erosion',
+      typeZh: '90° 弯头外拱面冲刷减薄',
+      methodEn: 'UT + MFL + IMU',
+      methodZh: '超声测厚 + 漏磁 + 惯导',
+      utDropMm: 1.07,     // 6.55 -> 5.48 mm (-16.3%)
+      mflPeakMt: 1.95,
+      ch4PeakPpm: 0,
+      h2sPeakPpm: 0,
+      tempDeltaC: 0.6,
+      actionEn: 'Track Erosion Rate (6-Mo Interval)',
+      actionZh: '跟踪冲刷速率（6个月复测）',
+    },
+    {
+      id: 'INT-WLD-04',
+      path: 'int',
+      sCenter: 1.85,      // Aligned with d1Pos (Weld Spatter)
+      sigma: 0.28,
+      chainageM: 16.55,
+      clockPos: '09:00',
+      severity: 'advisory',
+      typeEn: 'Internal Girth Weld Spatter & HAZ Loss',
+      typeZh: '管内环焊缝焊渣缺陷与热影响区减薄',
+      methodEn: 'Visual + MFL + UT',
+      methodZh: '云台视觉 + 漏磁 + 超声',
+      utDropMm: 0.93,     // 6.55 -> 5.62 mm (-14.2%)
+      mflPeakMt: 3.25,
+      ch4PeakPpm: 85,
+      h2sPeakPpm: 0.3,
+      tempDeltaC: -0.3,
+      actionEn: 'Log Weld Anomaly (ASME B31.8S)',
+      actionZh: '建档跟踪焊缝缺陷 (ASME B31.8S)',
+    },
+    {
+      id: 'INT-CRK-05',
+      path: 'int',
+      sCenter: 3.45,      // Aligned with d2Pos (Corrosion Crack)
+      sigma: 0.30,
+      chainageM: 18.15,
+      clockPos: '09:00',
+      severity: 'critical',
+      typeEn: 'Axial Stress-Corrosion Crack & Deep Pit',
+      typeZh: '轴向应力腐蚀裂纹与深坑穿蚀（超限告警）',
+      methodEn: 'Visual + UT + MFL + IR',
+      methodZh: '视觉 + 超声 + 漏磁 + 红外',
+      utDropMm: 2.47,     // 6.55 -> 4.08 mm (-37.7% < 4.50 mm critical!)
+      mflPeakMt: 6.40,
+      ch4PeakPpm: 240,
+      h2sPeakPpm: 1.2,
+      tempDeltaC: -1.4,
+      actionEn: 'IMMEDIATE REPAIR / Derate MAOP (ASME B31G)',
+      actionZh: '立即降压修补 / 评估剩余强度 (ASME B31G)',
+    },
+  ];
+
+  function sampleNdtSensors(pathType, sFront, frames, timeSec) {
+    // UT probe sits on Torso-1 (~0.39 units behind Axle 0), MFL bar sits on Torso-2 (~0.65 behind)
+    const sMid = Math.max(0, sFront - 0.39);
+    const chainageM = pathType === 'ext' ? sMid : (EXT_TOTAL + sMid);
+    const rollDeg = frames[2] ? frames[2].rollDeg : 0;
+
+    // Convert roll angle into API 570 Clock Position (Exterior 0°=12:00, +90°=03:00; Interior 0°=06:00, +90°=09:00)
+    const baseHour = pathType === 'ext' ? 12.0 : 6.0;
+    const rawHour = (baseHour + (rollDeg / 30.0)) % 12.0;
+    const hInt = Math.floor(rawHour) === 0 ? 12 : Math.floor(rawHour);
+    const mInt = Math.floor((rawHour - Math.floor(rawHour)) * 60);
+    const clockPos = `${String(hInt).padStart(2, '0')}:${String(mInt).padStart(2, '0')}`;
+
+    // Subtle deterministic sensor micro-noise (realistic measurement jitter)
+    const n1 = Math.sin(sMid * 19.3 + timeSec * 1.1) * 0.03 + Math.cos(sMid * 43.1) * 0.02;
+    const n2 = Math.abs(Math.sin(sMid * 27.7 + timeSec * 0.8)) * 0.14;
+    const n3 = Math.sin(sMid * 13.7 + timeSec * 1.5) * 4.0;
+
+    let utMm = T_NOM_MM + n1;
+    let mflMt = 0.22 + n2;
+    let ch4Ppm = (pathType === 'int' ? 35 : 8) + Math.max(0, n3);
+    let h2sPpm = pathType === 'int' ? 0.1 : 0.0;
+    let tempC = 46.5 + Math.sin(sMid * 1.7) * 0.35;
+    let activeAnomaly = null;
+    let maxWeight = 0;
+
+    for (const an of NDT_ANOMALIES) {
+      if (an.path !== pathType) continue;
+      const dist = Math.abs(sMid - an.sCenter);
+      const w = Math.exp(-0.5 * (dist / an.sigma) * (dist / an.sigma));
+      if (w > 0.02) {
+        utMm -= an.utDropMm * w;
+        mflMt += an.mflPeakMt * w;
+        ch4Ppm += an.ch4PeakPpm * w;
+        h2sPpm += an.h2sPeakPpm * w;
+        tempC += an.tempDeltaC * w;
+      }
+      if (w > 0.55 && w > maxWeight) {
+        maxWeight = w;
+        activeAnomaly = an;
+      }
+    }
+
+    // Clamp physical ranges
+    utMm = Math.max(3.2, Math.min(9.5, utMm));
+    const wallLossPct = Math.max(0, ((T_NOM_MM - utMm) / T_NOM_MM) * 100);
+    const ch4LelPct = (ch4Ppm / 50000) * 100; // 100% LEL CH4 = 50,000 ppm (5% vol)
+
+    // Integrity Grade per API 570 / ASME B31G / LDAR
+    let status = 'normal';
+    if (utMm < T_CRIT_MM || mflMt > 5.2 || ch4LelPct >= 5.0 || h2sPpm >= 10.0) {
+      status = 'critical';
+    } else if (wallLossPct >= 15.0 || mflMt > 2.2 || ch4Ppm > 500 || h2sPpm >= 2.0) {
+      status = 'warning';
+    }
+
+    // Estimated Safe Operating Pressure (ASME B31G simplified derating)
+    const maopSafeMpa = Math.min(6.4, 6.4 * (utMm / T_NOM_MM) * 1.08);
+
+    return {
+      chainageM,
+      clockPos,
+      utMm,
+      tNomMm: T_NOM_MM,
+      tCritMm: T_CRIT_MM,
+      wallLossPct,
+      mflMt,
+      ch4Ppm,
+      ch4LelPct,
+      h2sPpm,
+      tempC,
+      maopSafeMpa,
+      status,
+      activeAnomaly,
+    };
+  }
+
   return {
     group,
     defects,
+    NDT_ANOMALIES,
     EXT_TOTAL,
     INT_TOTAL,
     EXT_S1,
@@ -738,6 +926,7 @@ export function createPipelineEnvironment() {
     EXT_S7,
     INT_STRAIGHT_L,
     solveChainFrames,
+    sampleNdtSensors,
     setCutawayTransparent,
   };
 }

@@ -208,6 +208,8 @@ export function createCTbot() {
   const spinningWheels = [];
   const spinningGears = []; // { mesh, dir }
   const shellMeshes = [];
+  const ndtSensorMeshes = [];
+  let utPulseRing = null;
 
   // =========================================================================
   // 1. 5 ARTICULATED WHEEL AXLES (each carries 2 Magnetic Wheels + 2 Red Wheel Gears)
@@ -459,6 +461,16 @@ export function createCTbot() {
     gimbalPitchGroup.add(led);
   }
 
+  // Co-mounted Micro IR Thermopile + ToF Laser Ranging Sensor (on gimbal lower chin, ~5 g)
+  const irBody = new THREE.Mesh(new THREE.CylinderGeometry(1.7 * S, 1.7 * S, 2.6 * S, 14), mats.brass);
+  irBody.rotation.z = Math.PI / 2;
+  irBody.position.set(8.6 * S, -5.8 * S, 0);
+  const irLens = new THREE.Mesh(new THREE.CylinderGeometry(1.1 * S, 1.1 * S, 0.5 * S, 14), mats.lensGlass);
+  irLens.rotation.z = Math.PI / 2;
+  irLens.position.set(9.9 * S, -5.8 * S, 0);
+  gimbalPitchGroup.add(irBody, irLens);
+  ndtSensorMeshes.push(irBody, irLens);
+
   // Real dynamic SpotLight mounted inside the 2-DOF gimbal camera!
   gimbalSpotLight = new THREE.SpotLight(0xeef8ff, 3.8, 12.0, Math.PI * 0.26, 0.55, 1.4);
   gimbalSpotLight.position.set(10.5 * S, 0.2 * S, 0);
@@ -510,7 +522,7 @@ export function createCTbot() {
       tLink.add(rib);
     }
 
-    // Central STM32F412 Green PCB on Front Torso bridge
+    // Central STM32F412 Green PCB + 6-DOF IMU + MEMS CH4/H2S Gas Sniffer + Spring-Loaded UT Probe on Front Torso (t === 0)
     if (t === 0) {
       const pcb = new THREE.Mesh(new THREE.BoxGeometry(16.0 * S, 1.5 * S, 18.0 * S), mats.pcbGreen);
       pcb.position.set(-10.0 * S, 15.5 * S, 0);
@@ -518,6 +530,44 @@ export function createCTbot() {
       const mcu = new THREE.Mesh(new THREE.BoxGeometry(7.0 * S, 1.2 * S, 7.0 * S), mats.blackMatte);
       mcu.position.set(-10.0 * S, 16.8 * S, 0);
       tLink.add(mcu);
+
+      // 1) Spring-loaded 5 MHz Dry-Coupled Ultrasonic Wall-Thickness (UT) Probe underneath Torso-1 (18 g)
+      const utHousing = new THREE.Mesh(new THREE.CylinderGeometry(4.6 * S, 4.6 * S, 11.5 * S, 18), mats.brass);
+      utHousing.position.set(0, -3.2 * S, 0);
+      const utTip = new THREE.Mesh(new THREE.CylinderGeometry(3.8 * S, 3.4 * S, 2.8 * S, 18), mats.encoderBlue);
+      utTip.position.set(0, -9.8 * S, 0);
+      const utRingMat = new THREE.MeshBasicMaterial({
+        color: 0x38bdf8, transparent: true, opacity: 0.55, side: THREE.DoubleSide,
+      });
+      utPulseRing = new THREE.Mesh(new THREE.RingGeometry(4.0 * S, 5.8 * S, 24), utRingMat);
+      utPulseRing.rotation.x = Math.PI / 2;
+      utPulseRing.position.set(0, -11.4 * S, 0);
+      tLink.add(utHousing, utTip, utPulseRing);
+      ndtSensorMeshes.push(utHousing, utTip, utPulseRing);
+
+      // 2) MEMS CH4 / H2S Combustible Gas Sniffer Pod on Torso-1 front side deck (4 g)
+      const gasCap = new THREE.Mesh(new THREE.CylinderGeometry(3.4 * S, 3.8 * S, 4.2 * S, 16), mats.nickel);
+      gasCap.position.set(6.5 * S, 18.8 * S, 6.2 * S);
+      const gasMesh = new THREE.Mesh(new THREE.CylinderGeometry(2.6 * S, 2.6 * S, 0.8 * S, 16), mats.brass);
+      gasMesh.position.set(6.5 * S, 21.1 * S, 6.2 * S);
+      tLink.add(gasCap, gasMesh);
+      ndtSensorMeshes.push(gasCap, gasMesh);
+    }
+
+    // 3) 4-Channel 3-Axis Hall MFL Flux-Leakage Array Bar underneath Torso-2 (t === 1, 5 g — leverages existing N54 magnets!)
+    if (t === 1) {
+      const mflBar = new THREE.Mesh(new THREE.BoxGeometry(6.2 * S, 2.2 * S, 22.0 * S), mats.pcbGreen);
+      mflBar.position.set(0, -8.8 * S, 0);
+      const mflBracket = new THREE.Mesh(new THREE.BoxGeometry(4.0 * S, 16.0 * S, 6.0 * S), mats.pacfDark);
+      mflBracket.position.set(0, 0.2 * S, 0);
+      tLink.add(mflBar, mflBracket);
+      ndtSensorMeshes.push(mflBar, mflBracket);
+      for (const hz of [-7.5, -2.5, 2.5, 7.5]) {
+        const hallIc = new THREE.Mesh(new THREE.BoxGeometry(3.0 * S, 1.4 * S, 3.0 * S), mats.blackMatte);
+        hallIc.position.set(0, -10.2 * S, hz * S);
+        tLink.add(hallIc);
+        ndtSensorMeshes.push(hallIc);
+      }
     }
 
     // Segmented Transparent Polycarbonate Torso Arch Cover
@@ -703,11 +753,26 @@ export function createCTbot() {
     gimbalSpotLight.intensity = vis ? 3.8 : 0.4;
   }
 
+  function setNdtSensorsVisible(vis) {
+    for (const m of ndtSensorMeshes) m.visible = vis;
+  }
+
+  function updateUtPulse(timeSec, isAlert) {
+    if (!utPulseRing || !utPulseRing.visible) return;
+    const p = (timeSec * 2.4) % 1.0;
+    const sc = 0.75 + p * 0.95;
+    utPulseRing.scale.set(sc, sc, 1);
+    utPulseRing.material.opacity = (1.0 - p) * 0.75;
+    utPulseRing.material.color.setHex(isAlert ? 0xef4444 : 0x38bdf8);
+  }
+
   return {
     root,
     gimbalFpvCamera,
     updateArticulation,
     setShellVisible,
     setBeamsVisible,
+    setNdtSensorsVisible,
+    updateUtPulse,
   };
 }

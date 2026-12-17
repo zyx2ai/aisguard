@@ -4,13 +4,14 @@
 [![Three.js WebGL](https://img.shields.io/badge/Three.js-PBR%20WebGL-000000?style=for-the-badge&logo=threedotjs&logoColor=white)](https://aisguard.zyx2it-7c8.workers.dev/)
 [![Bilingual UI](https://img.shields.io/badge/UI-EN%20%2F%20%E4%B8%AD%E6%96%87-38BDF8?style=for-the-badge)](https://aisguard.zyx2it-7c8.workers.dev/?lang=en)
 
-**AisGuard** is an interactive 3D WebGL engineering showcase and mechanical design package for **CTbot-PA12CF** — a 488.2 g chain-type magnetic wheeled robot engineered for in-situ inspection of integrated oil & gas pipeline–valve–vessel systems.
+**AisGuard** is an interactive 3D WebGL engineering showcase and mechanical design package for **CTbot-PA12CF** — a **521.2 g** chain-type magnetic wheeled robot equipped with a **multi-sensor Non-Destructive Testing (NDT) suite** (Visual + Ultrasonic Wall-Thickness + MFL Flux Leakage + MEMS `CH₄`/`H₂S` Gas Sniffer + IR Thermal + 6-DOF IMU) for in-situ inspection of integrated oil & gas pipeline–valve–vessel systems.
 
 - **Live Interactive WebGL Demo**: **[https://aisguard.zyx2it-7c8.workers.dev/](https://aisguard.zyx2it-7c8.workers.dev/)** *(English default with one-click **EN / 中文** switcher in the top-right header)*
 - **Direct Scene Deep-Links**:
-  - [Active-Pitch Bolted Flange Climb](https://aisguard.zyx2it-7c8.workers.dev/?mode=ext_flange&cam=follow)
+  - [Active-Pitch Bolted Flange Climb + Gas Micro-Leak NDT](https://aisguard.zyx2it-7c8.workers.dev/?mode=ext_flange&cam=follow)
   - [Helical Yaw + 90° Exterior Pure-Pitch Elbow](https://aisguard.zyx2it-7c8.workers.dev/?mode=ext_elbow&cam=follow)
-  - [Interior Cutaway Defect Scan + 2-DOF Gimbal FPV](https://aisguard.zyx2it-7c8.workers.dev/?mode=int_straight&cam=follow)
+  - [Interior Cutaway Defect Scan + Critical UT/MFL Alarm](https://aisguard.zyx2it-7c8.workers.dev/?mode=int_straight&cam=follow)
+  - [Full API 570 / ASME B31G Anomaly Report Table](https://aisguard.zyx2it-7c8.workers.dev/?mode=ext_flange&cam=macro&ndt=table)
   - [Chinese UI (`?lang=zh`)](https://aisguard.zyx2it-7c8.workers.dev/?lang=zh)
 
 ---
@@ -23,12 +24,16 @@ The WebGL simulator solves CTbot's **physically constrained 5-axle rigid-link ki
 - **Closed-Loop Active Head Pitching**: Rear 4 axles clamp magnetically onto the pipe while the front head unit pitches up (`+36.6°`) to clear vertical bolted flanges cleanly.
 - **Pure-Pitch 90° Elbow Negotiation**: Rolls onto the `ρ = 90°` equatorial flank prior to horizontal elbows so the 90° bend lies 100% within CTbot's 1-DOF SGC pitch plane (`β = 0.0°`).
 - **Dual-Pass Live 2-DOF Gimbal FPV**: Real onboard `PerspectiveCamera` with volumetric LED inspection beam locks onto interior weld spatter and corrosion cracks.
+- **Live Multi-Sensor NDT Integrity Console**: Real-time 3-channel oscilloscope (`UT Wall Thickness`, `MFL ΔB`, `CH₄ Gas`), API 570 / ASME B31G derated MAOP calculation, auto-logged anomaly table, and one-click **CSV inspection report export**.
 
-### Active Head Pitch-Up & Bolted Flange Climb (`Curved-Body`)
+### Active Head Pitch-Up, Flange Climb & Fugitive Gas Leak Detection (`Curved-Body` + `LDAR`)
 ![Active Head Pitch-Up and Bolted Flange Climb](./docs/images/sim_flange_climb.png)
 
-### Interior Cutaway Defect Detection & 2-DOF Gimbal FPV (`Forward`)
+### Interior Stress-Corrosion Crack — Critical UT/MFL Alarm & Live FPV (`ASME B31G`)
 ![Interior Cutaway Defect Detection and Gimbal FPV](./docs/images/sim_interior_defect.png)
+
+### Macro NDT Sensor Placement & Auto-Logged API 570 / ASME B31G Anomaly Table
+![Macro NDT Sensors and Scientific Anomaly Report Table](./docs/images/sim_ndt_report_table.png)
 
 ### Differential Helical Climb (`Forward-Yaw`) & 90° Elbow Articulation (`Pure-Pitch`)
 | Differential Helical Climb (`Forward-Yaw`, `β = 37.8°`) | 90° Outer-Flank Elbow (`Pure-Pitch`, `ρ = 90.0°`, `β = 0.0°`) |
@@ -65,15 +70,27 @@ Finite element structural verification covering the **40 mm cantilever trench-cr
 
 ---
 
-## 4. Technical Specifications
+## 4. Multi-Sensor NDT Suite & Technical Specifications
+
+### Oil & Gas Pipeline NDT Sensor Payload (`+33 g` Added to 488.2 g Base Chassis)
+
+| Inspection Dimension | Hardware Sensor & Placement | Measured Physical Quantities | Standards & Thresholds | Mass |
+| :--- | :--- | :--- | :--- | :---: |
+| **Wall Thickness (UT)** | 5 MHz Dry-Coupled Ultrasonic Probe (spring-loaded under Torso-1) | Remaining wall `t_rem` (mm), Wall loss `%`, Derated MAOP (MPa) | API 570 / ASME B31G (`t_nom 6.55 mm`, `t_min 4.50 mm`) | `18 g` |
+| **Subsurface Defects (MFL)** | 4-Ch 3-Axis Hall Array PCB (under Torso-2, reuses existing **10× N54 magnetic wheels**) | Magnetic flux leakage `ΔB_r` (mT), pitting & axial cracks | ASME B31.8S (`> 2.2 mT` Advisory, `> 5.2 mT` Critical) | `5 g` |
+| **Gas Leak Sniffer (LDAR)** | MEMS `CH₄` / `H₂S` Sensor Cap (Torso-1 front intake) | `CH₄` (`ppm` / `%LEL`), `H₂S` (`ppm`) at flange gaskets & valves | EPA Method 21 / LDAR (`> 500 ppm` Leak, `H₂S < 10 ppm`) | `4 g` |
+| **Thermal & Geometry (IR/ToF)** | Co-mounted Micro IR Thermopile + ToF Laser (2-DOF Gimbal chin) | Pipe wall temp (`°C`, detects Joule-Thomson leak cooling), ovality | Process anomaly & thermal gradient monitoring | `5 g` |
+| **Visual (VT) & Localization** | 2-DOF Gimbal 1080P Camera + Rear Cam + 4× Encoders + 6-DOF IMU | Axial Chainage (`m`), API 570 Clock Pos (`12:00–09:00`), FASM | Visual weld/corrosion confirmation & exact defect GPS/odometry | `Base + 1 g` |
+
+### Core Robot Specifications
 
 | Parameter | Specification |
 | :--- | :--- |
 | Overall Envelope | `131.0 × 70.2 × 53.6 mm` (rigid axle pitch `26.0 mm`) |
-| Total Mass / Center of Mass | `488.2 g` / `COM_Y = 21.15 mm` |
+| Total Mass / Center of Mass | `521.2 g` (`488.2 g` PA12-CF base + `33 g` NDT suite) / `COM_Y = 21.15 mm` |
 | Structural Materials | SLS/MJF `PA12-CF` Chassis + Optical Clear `PC` Shell & Hemispherical Dome |
 | Magnetic Adhesion System | 10× Ø25×9 mm N54 Magnetic Wheels (`DT4C` Soft-Iron Yokes + NBR Tire), `~32 N` |
-| Front Perception Module | 2-DOF Worm-Gear Micro Gimbal + 1080P Micro Camera + 4× White LEDs |
+| Front Perception Module | 2-DOF Worm-Gear Micro Gimbal + 1080P Micro Camera + IR/ToF + 4× White LEDs |
 | Locomotion Modes | `Forward` · `Curved-Body` (up to 40 mm step) · `Forward-Yaw` · `Pure-Pitch` |
 
 ---

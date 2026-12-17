@@ -80,7 +80,7 @@ const I18N = {
   en: {
     pageTitle: 'AisGuard · CTbot Oil & Gas Pipeline In-Situ Inspection — 3D WebGL',
     brandTitle: 'AisGuard · CTbot-PA12CF Pipeline Inspection',
-    brandSub: 'Chain-Type Magnetic Robot · 2-DOF Micro Gimbal · Optical Dome · 488 g',
+    brandSub: 'Chain-Type Magnetic Robot · 2-DOF Gimbal · UT / MFL / Gas / IR NDT · 521 g',
     secScenarios: 'Inspection Scenarios',
     scenAuto: 'Full Mission Auto-Loop',
     scenExtStraight: '1. Exterior Straight Run',
@@ -100,6 +100,7 @@ const I18N = {
     secVisuals: 'Structure & Visuals',
     chkCutaway: 'Interior Cutaway Window',
     chkShell: 'Clear PC Shell & Optical Dome',
+    chkNdtSensors: 'NDT Sensor Suite (UT/MFL/Gas/IR)',
     chkBeams: 'Gimbal LED Inspection Beam',
     chkManualGimbal: 'Manual 2-DOF Gimbal Control',
     lblGimbalYaw: 'Gimbal Yaw',
@@ -121,6 +122,37 @@ const I18N = {
     scanExt: 'EXTERIOR SCAN',
     hintFooter: 'Left-drag Orbit · Scroll Zoom · Right-drag Pan (Free Orbit Mode)',
     loadingText: 'Initializing Oil & Gas Pipeline PBR Scene & CTbot Assembly...',
+    ndtTitle: 'Multi-Sensor NDT Pipeline Integrity Console',
+    ndtTabWave: 'Live Waveforms',
+    ndtTabTable: 'Anomaly Log',
+    ndtExportCsv: 'Export CSV',
+    ndtStatusNormal: 'NORMAL',
+    ndtStatusWarning: 'ADVISORY / LEAK',
+    ndtStatusCritical: 'CRITICAL ALARM',
+    kpiUt: 'UT Wall Thickness',
+    kpiMfl: 'MFL Flux Leakage ΔB',
+    kpiMflSub: '4-Ch Hall · N54 Mag',
+    kpiCh4: 'CH₄ Gas Sniffer',
+    kpiH2s: 'H₂S Toxic Gas',
+    kpiH2sSub: 'Limit < 10 ppm',
+    kpiTemp: 'IR Wall Temp',
+    kpiLoc: 'Chainage · Clock',
+    legUt: 'UT Wall (mm)',
+    legCrit: 'API 570 Limit (4.50 mm)',
+    legMfl: 'MFL ΔB (mT)',
+    legGas: 'CH₄ Gas (ppm)',
+    thId: 'ID',
+    thPos: 'Chainage / Clock',
+    thDefect: 'Detected Anomaly',
+    thMethod: 'NDT Sensors',
+    thUt: 'UT t_rem',
+    thMfl: 'MFL ΔB',
+    thGas: 'CH₄ / H₂S',
+    thTemp: 'IR Temp',
+    thAction: 'API 570 / ASME B31G Action',
+    tblEmpty: 'Scanning pipeline... Detected anomalies will be automatically logged here.',
+    lossSuffix: 'loss · t_min 4.50',
+    safeMaopPrefix: 'Safe MAOP',
     stages: {
       ext_straight: 'Scene 1 · Exterior Straight Inspection',
       ext_flange: 'Scene 2 · Active Head Lift + Bolted Flange Climb',
@@ -139,7 +171,7 @@ const I18N = {
   zh: {
     pageTitle: 'AisGuard · CTbot 油气管道原位巡检 — 3D WebGL 仿真演示',
     brandTitle: 'AisGuard · CTbot-PA12CF 油气管道原位巡检仿真',
-    brandSub: '链式磁轮机器人 · 2-DOF 微型云台 · 真半球透明光学罩 · 488 g',
+    brandSub: '链式磁轮机器人 · 2-DOF 云台 · 超声/漏磁/气体/红外无损检测 · 521 g',
     secScenarios: '巡检场景切换',
     scenAuto: '全流程自动巡检',
     scenExtStraight: '1. 管道外壁直行',
@@ -159,6 +191,7 @@ const I18N = {
     secVisuals: '结构与视觉选项',
     chkCutaway: '管内段透明剖视窗',
     chkShell: '高透 PC 防护外壳与球罩',
+    chkNdtSensors: '无损检测传感器套件(UT/MFL/气体/红外)',
     chkBeams: '云台 LED 补光光束',
     chkManualGimbal: '手动控制 2-DOF 云台',
     lblGimbalYaw: '云台偏航 Yaw',
@@ -180,6 +213,37 @@ const I18N = {
     scanExt: '管外巡检',
     hintFooter: '鼠标左键旋转 · 滚轮缩放 · 右键平移（自由轨道模式下生效）',
     loadingText: '正在初始化工业油气管道 PBR 场景与 CTbot 装配体...',
+    ndtTitle: '多传感器油气管道无损检测（NDT）完整性监测台',
+    ndtTabWave: '实时多通道波形',
+    ndtTabTable: '缺陷告警报表',
+    ndtExportCsv: '导出 CSV 报告',
+    ndtStatusNormal: '状态正常',
+    ndtStatusWarning: '预警 / 微泄漏',
+    ndtStatusCritical: '严重超限告警',
+    kpiUt: '超声剩余壁厚 (UT)',
+    kpiMfl: '漏磁信号 ΔB (MFL)',
+    kpiMflSub: '4通道霍尔 · 复用N54磁路',
+    kpiCh4: '甲烷气体嗅探 (CH₄)',
+    kpiH2s: '硫化氢监测 (H₂S)',
+    kpiH2sSub: '报警阈值 < 10 ppm',
+    kpiTemp: '红外管壁测温 (IR)',
+    kpiLoc: '轴向里程 · 时钟方位',
+    legUt: '超声壁厚 (mm)',
+    legCrit: 'API 570 报废线 (4.50 mm)',
+    legMfl: '漏磁 ΔB (mT)',
+    legGas: 'CH₄ 浓度 (ppm)',
+    thId: '编号',
+    thPos: '里程 / 方位',
+    thDefect: '检出缺陷类型',
+    thMethod: '检出传感器',
+    thUt: '剩余壁厚',
+    thMfl: '漏磁峰值',
+    thGas: 'CH₄ / H₂S',
+    thTemp: '壁温',
+    thAction: 'API 570 / ASME B31G 处置建议',
+    tblEmpty: '正在巡检管道... 检出的壁厚减薄、漏磁、气密泄漏缺陷将自动记入此表。',
+    lossSuffix: '壁损 · 极限 4.50',
+    safeMaopPrefix: '安全承压',
     stages: {
       ext_straight: '场景 1 · 管道外壁直行巡检',
       ext_flange: '场景 2 · 主动抬头 + 贴壁跨越法兰',
@@ -210,8 +274,8 @@ const SCENARIOS = {
   ext_straight: { path: 'ext', start: 1.20, end: pipeline.EXT_S1 - 0.80 },
   ext_flange:   { path: 'ext', start: pipeline.EXT_S1 - 0.80, end: pipeline.EXT_S6 + 1.15 },
   ext_elbow:    { path: 'ext', start: pipeline.EXT_S6 + 1.15, end: pipeline.EXT_TOTAL - 0.15 },
-  int_straight: { path: 'int', start: 1.20, end: 3.70 },
-  int_elbow:    { path: 'int', start: 3.70, end: pipeline.INT_TOTAL - 0.15 },
+  int_straight: { path: 'int', start: 1.20, end: 3.98 },
+  int_elbow:    { path: 'int', start: 3.98, end: pipeline.INT_TOTAL - 0.15 },
 };
 
 const AUTO_ORDER = ['ext_straight', 'ext_flange', 'ext_elbow', 'int_straight', 'int_elbow'];
@@ -239,6 +303,7 @@ const elSliderSpeed = document.getElementById('slider-speed');
 const elValSpeed = document.getElementById('val-speed');
 const elChkCutaway = document.getElementById('chk-cutaway');
 const elChkShell = document.getElementById('chk-shell');
+const elChkNdtSensors = document.getElementById('chk-ndt-sensors');
 const elChkBeams = document.getElementById('chk-beams');
 const elChkManualGimbal = document.getElementById('chk-manual-gimbal');
 const elGimbalSliders = document.getElementById('gimbal-sliders');
@@ -261,6 +326,194 @@ const elTelFasmVal = document.getElementById('tel-fasm-val');
 const elTelFasmBar = document.getElementById('tel-fasm-bar');
 const elTelMaf = document.getElementById('tel-maf');
 
+// NDT Multi-Sensor Telemetry & Report Table DOM Refs
+const elNdtDock = document.getElementById('ndt-dock');
+const elNdtStatusPill = document.getElementById('ndt-status-pill');
+const elNdtLogCount = document.getElementById('ndt-log-count');
+const elBtnToggleNdt = document.getElementById('btn-toggle-ndt');
+const elBtnExportCsv = document.getElementById('btn-export-csv');
+const elKpiUtBox = document.getElementById('kpi-ut-box');
+const elKpiUt = document.getElementById('kpi-ut');
+const elKpiUtSub = document.getElementById('kpi-ut-sub');
+const elKpiMflBox = document.getElementById('kpi-mfl-box');
+const elKpiMfl = document.getElementById('kpi-mfl');
+const elKpiCh4Box = document.getElementById('kpi-ch4-box');
+const elKpiCh4 = document.getElementById('kpi-ch4');
+const elKpiCh4Sub = document.getElementById('kpi-ch4-sub');
+const elKpiH2sBox = document.getElementById('kpi-h2s-box');
+const elKpiH2s = document.getElementById('kpi-h2s');
+const elKpiTemp = document.getElementById('kpi-temp');
+const elKpiMaopSub = document.getElementById('kpi-maop-sub');
+const elKpiLoc = document.getElementById('kpi-loc');
+const elNdtCanvas = document.getElementById('ndt-canvas');
+const elNdtTableBody = document.getElementById('ndt-table-body');
+const ndtCtx = elNdtCanvas.getContext('2d');
+
+const NDT_HISTORY_LEN = 140;
+const ndtHistory = [];
+const loggedAnomalyMap = new Map();
+
+function renderAnomalyTable() {
+  const dict = I18N[currentLang];
+  elNdtLogCount.textContent = String(loggedAnomalyMap.size);
+  if (loggedAnomalyMap.size === 0) {
+    elNdtTableBody.innerHTML = `<tr class="empty-row"><td colspan="9">${dict.tblEmpty}</td></tr>`;
+    return;
+  }
+  const rows = [];
+  for (const rec of loggedAnomalyMap.values()) {
+    const an = rec.meta;
+    const utVal = (6.55 - an.utDropMm).toFixed(2);
+    const lossStr = an.utDropMm > 0 ? ` (-${((an.utDropMm / 6.55) * 100).toFixed(1)}%)` : ' (Flange)';
+    const typeStr = currentLang === 'zh' ? an.typeZh : an.typeEn;
+    const methStr = currentLang === 'zh' ? an.methodZh : an.methodEn;
+    const actStr = currentLang === 'zh' ? an.actionZh : an.actionEn;
+    rows.push(
+      `<tr class="sev-${an.severity}">` +
+      `<td>${an.id}</td>` +
+      `<td>${an.chainageM.toFixed(2)} m · ${an.clockPos}</td>` +
+      `<td>${typeStr}</td>` +
+      `<td>${methStr}</td>` +
+      `<td>${utVal} mm${lossStr}</td>` +
+      `<td>${an.mflPeakMt.toFixed(2)} mT</td>` +
+      `<td>${an.ch4PeakPpm} / ${an.h2sPeakPpm.toFixed(1)} ppm</td>` +
+      `<td>${(46.5 + an.tempDeltaC).toFixed(1)} °C</td>` +
+      `<td>${actStr}</td>` +
+      `</tr>`
+    );
+  }
+  elNdtTableBody.innerHTML = rows.join('');
+}
+
+function seedNdtHistory(pathType, sFront) {
+  ndtHistory.length = 0;
+  const step = 0.035;
+  for (let i = NDT_HISTORY_LEN - 1; i >= 0; i--) {
+    const sPast = Math.max(0.2, sFront - i * step);
+    const solvedPast = pipeline.solveChainFrames(pathType, sPast);
+    ndtHistory.push(pipeline.sampleNdtSensors(pathType, sPast, solvedPast.frames, 0));
+  }
+}
+
+function drawNdtWaveforms() {
+  const rect = elNdtCanvas.getBoundingClientRect();
+  if (rect.width < 20 || rect.height < 20) return;
+  const dpr = Math.min(window.devicePixelRatio || 1, 2);
+  const w = Math.round(rect.width * dpr);
+  const h = Math.round(rect.height * dpr);
+  if (elNdtCanvas.width !== w || elNdtCanvas.height !== h) {
+    elNdtCanvas.width = w;
+    elNdtCanvas.height = h;
+  }
+  const ctx = ndtCtx;
+  ctx.save();
+  ctx.scale(dpr, dpr);
+  const W = rect.width;
+  const H = rect.height;
+  ctx.clearRect(0, 0, W, H);
+
+  // Grid lines
+  ctx.strokeStyle = 'rgba(148, 163, 184, 0.10)';
+  ctx.lineWidth = 1;
+  for (let g = 1; g < 4; g++) {
+    const gy = (H * g) / 4;
+    ctx.beginPath(); ctx.moveTo(0, gy); ctx.lineTo(W, gy); ctx.stroke();
+  }
+  for (let g = 1; g < 8; g++) {
+    const gx = (W * g) / 8;
+    ctx.beginPath(); ctx.moveTo(gx, 0); ctx.lineTo(gx, H); ctx.stroke();
+  }
+
+  // API 570 Critical Wall Thickness Line (4.50 mm mapped on UT range 3.5..8.5 mm)
+  const mapUtY = (mm) => H - ((Math.max(3.5, Math.min(8.5, mm)) - 3.5) / 5.0) * (H - 18) - 8;
+  const yCrit = mapUtY(4.50);
+  ctx.save();
+  ctx.setLineDash([5, 4]);
+  ctx.strokeStyle = 'rgba(239, 68, 68, 0.72)';
+  ctx.lineWidth = 1.2;
+  ctx.beginPath(); ctx.moveTo(0, yCrit); ctx.lineTo(W, yCrit); ctx.stroke();
+  ctx.restore();
+
+  if (ndtHistory.length < 2) { ctx.restore(); return; }
+  const n = ndtHistory.length;
+  const xAt = (i) => (i / (NDT_HISTORY_LEN - 1)) * W;
+
+  // 1) CH4 Gas trace (0..2200 ppm, rose-pink)
+  ctx.strokeStyle = '#f472b6';
+  ctx.lineWidth = 1.5;
+  ctx.beginPath();
+  for (let i = 0; i < n; i++) {
+    const y = H - (Math.min(2200, ndtHistory[i].ch4Ppm) / 2200) * (H - 22) - 6;
+    if (i === 0) ctx.moveTo(xAt(i), y); else ctx.lineTo(xAt(i), y);
+  }
+  ctx.stroke();
+
+  // 2) MFL Flux Leakage trace (0..7.5 mT, amber)
+  ctx.strokeStyle = '#fbbf24';
+  ctx.lineWidth = 1.6;
+  ctx.beginPath();
+  for (let i = 0; i < n; i++) {
+    const y = H - (Math.min(7.5, ndtHistory[i].mflMt) / 7.5) * (H - 22) - 6;
+    if (i === 0) ctx.moveTo(xAt(i), y); else ctx.lineTo(xAt(i), y);
+  }
+  ctx.stroke();
+
+  // 3) UT Wall Thickness trace (3.5..8.5 mm, bright cyan)
+  ctx.strokeStyle = '#38bdf8';
+  ctx.lineWidth = 2.0;
+  ctx.beginPath();
+  for (let i = 0; i < n; i++) {
+    const y = mapUtY(ndtHistory[i].utMm);
+    if (i === 0) ctx.moveTo(xAt(i), y); else ctx.lineTo(xAt(i), y);
+  }
+  ctx.stroke();
+
+  ctx.restore();
+}
+
+// NDT Dock Tab, Collapse & CSV Export Handlers
+document.querySelectorAll('.ndt-tab').forEach((tab) => {
+  tab.addEventListener('click', () => {
+    const target = tab.dataset.tab;
+    document.querySelectorAll('.ndt-tab').forEach((t) => t.classList.toggle('active', t === tab));
+    document.getElementById('pane-wave').classList.toggle('active', target === 'wave');
+    document.getElementById('pane-table').classList.toggle('active', target === 'table');
+    if (target === 'table') renderAnomalyTable();
+  });
+});
+
+elBtnToggleNdt.addEventListener('click', () => {
+  const collapsed = elNdtDock.classList.toggle('collapsed');
+  elBtnToggleNdt.textContent = collapsed ? '▴' : '▾';
+});
+
+elBtnExportCsv.addEventListener('click', () => {
+  // Export all logged anomalies (or full baseline 5-anomaly inspection catalog if none logged yet)
+  const items = loggedAnomalyMap.size > 0
+    ? Array.from(loggedAnomalyMap.values()).map((r) => r.meta)
+    : pipeline.NDT_ANOMALIES;
+  const header = ['Anomaly_ID', 'Chainage_m', 'Clock_Pos', 'Severity', 'Type_EN', 'Type_ZH', 'Sensors', 'UT_Remaining_mm', 'Wall_Loss_Pct', 'MFL_Peak_mT', 'CH4_ppm', 'H2S_ppm', 'IR_Temp_C', 'ASME_B31G_Action'];
+  const lines = [header.join(',')];
+  for (const an of items) {
+    const utRem = (6.55 - an.utDropMm).toFixed(2);
+    const lossPct = Math.max(0, (an.utDropMm / 6.55) * 100).toFixed(1);
+    const cols = [
+      an.id, an.chainageM.toFixed(2), an.clockPos, an.severity.toUpperCase(),
+      `"${an.typeEn}"`, `"${an.typeZh}"`, `"${an.methodEn}"`,
+      utRem, lossPct, an.mflPeakMt.toFixed(2), an.ch4PeakPpm, an.h2sPeakPpm.toFixed(1),
+      (46.5 + an.tempDeltaC).toFixed(1), `"${an.actionEn}"`,
+    ];
+    lines.push(cols.join(','));
+  }
+  const blob = new Blob(['\uFEFF' + lines.join('\n')], { type: 'text/csv;charset=utf-8;' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = 'AisGuard_CTbot_NDT_Inspection_Report.csv';
+  a.click();
+  URL.revokeObjectURL(url);
+});
+
 function getActiveScenarioKey() {
   return state.mode === 'auto' ? AUTO_ORDER[state.autoIdx] : state.mode;
 }
@@ -276,6 +529,8 @@ function jumpToMode(newMode) {
   document.querySelectorAll('#scenario-buttons .btn').forEach((b) => {
     b.classList.toggle('active', b.dataset.mode === newMode);
   });
+  const k = getActiveScenarioKey();
+  seedNdtHistory(SCENARIOS[k].path, state.s);
 }
 
 document.querySelectorAll('#scenario-buttons .btn').forEach((btn) => {
@@ -310,6 +565,7 @@ function applyLanguage(lang) {
   elBtnLang.querySelectorAll('.lang-opt').forEach((opt) => {
     opt.classList.toggle('active', opt.dataset.lang === currentLang);
   });
+  renderAnomalyTable();
 }
 
 elBtnLang.addEventListener('click', () => {
@@ -339,6 +595,10 @@ elChkShell.addEventListener('change', () => {
   ctbot.setShellVisible(elChkShell.checked);
 });
 
+elChkNdtSensors.addEventListener('change', () => {
+  ctbot.setNdtSensorsVisible(elChkNdtSensors.checked);
+});
+
 elChkBeams.addEventListener('change', () => {
   ctbot.setBeamsVisible(elChkBeams.checked);
 });
@@ -359,10 +619,10 @@ elSliderPitch.addEventListener('input', () => {
 });
 
 // =========================================================================
-// 4. REAL-TIME MODIFIED FASM STABILITY CALCULATION (Paper Sec. III-C, 488.2 g)
+// 5. REAL-TIME MODIFIED FASM STABILITY CALCULATION (Paper Sec. III-C, 521.2 g w/ NDT Suite)
 // =========================================================================
 function computeLiveFASM(rollDeg, yawBetaDeg, pitchDeg, isInside, activePitchMode) {
-  const W = 0.4882 * 9.81; // N
+  const W = 0.5212 * 9.81; // N (488.2 g PA12-CF chassis + 33 g UT/MFL/Gas/IR NDT sensors)
   // During Active-Pitch Head Lift, 4 axles (8 wheels) clamp magnetically while Head Axle 0 lifts!
   const FmagBase = activePitchMode ? 25.6 : 32.0; // N (8 vs 10 N54 wheels in contact)
   // Air-gap & helical yaw contact-chord attenuation (Paper Sec. III-C: rho, beta, delta)
@@ -484,6 +744,22 @@ function animate() {
   // Update CTbot 5-axle articulated SGC chain + spinning wheels/gears + flexing FPC + 2-DOF gimbal!
   const pose = ctbot.updateArticulation(axleFrames, state.wheelSpinRad, curYawRad, curPitchRad, trailPts);
 
+  // Sample Multi-Sensor NDT Data (UT Wall Thickness, MFL Flux Leakage, CH4/H2S Gas, IR Thermal, Chainage/Clock)
+  const ndt = pipeline.sampleNdtSensors(curScen.path, state.s, axleFrames, state.elapsed);
+  ctbot.updateUtPulse(state.elapsed, ndt.status !== 'normal');
+
+  if (firstFrame) {
+    seedNdtHistory(curScen.path, state.s);
+  } else if (state.playing) {
+    ndtHistory.push(ndt);
+    if (ndtHistory.length > NDT_HISTORY_LEN) ndtHistory.shift();
+  }
+  if (ndt.activeAnomaly && !loggedAnomalyMap.has(ndt.activeAnomaly.id)) {
+    loggedAnomalyMap.set(ndt.activeAnomaly.id, { meta: ndt.activeAnomaly, ts: state.elapsed });
+    renderAnomalyTable();
+  }
+  drawNdtWaveforms();
+
   // Camera Tracking Modes (seamlessly frames active-pitch flange climb AND roll=+90° pure-pitch 90° elbows!)
   const midRoll = axleFrames[2].rollDeg;
   const rollFrac = Math.min(1, Math.abs(midRoll) / 90);
@@ -599,6 +875,36 @@ function animate() {
     elPipDefect.className = 'defect-idle';
   }
 
+  // Update Bottom Multi-Sensor NDT KPI Strip & Integrity Status Pill
+  elKpiUt.textContent = `${ndt.utMm.toFixed(2)} mm`;
+  elKpiUtSub.textContent = `${ndt.wallLossPct.toFixed(1)}% ${dict.lossSuffix}`;
+  elKpiUtBox.className = 'ndt-kpi' + (ndt.utMm < ndt.tCritMm ? ' kpi-crit' : (ndt.wallLossPct >= 15 ? ' kpi-warn' : ''));
+
+  elKpiMfl.textContent = `${ndt.mflMt.toFixed(2)} mT`;
+  elKpiMflBox.className = 'ndt-kpi' + (ndt.mflMt > 5.2 ? ' kpi-crit' : (ndt.mflMt > 2.2 ? ' kpi-warn' : ''));
+
+  elKpiCh4.textContent = `${Math.round(ndt.ch4Ppm)} ppm`;
+  elKpiCh4Sub.textContent = `${ndt.ch4LelPct.toFixed(2)}% LEL · LDAR`;
+  elKpiCh4Box.className = 'ndt-kpi' + (ndt.ch4LelPct >= 5.0 ? ' kpi-crit' : (ndt.ch4Ppm > 500 ? ' kpi-warn' : ''));
+
+  elKpiH2s.textContent = `${ndt.h2sPpm.toFixed(1)} ppm`;
+  elKpiH2sBox.className = 'ndt-kpi' + (ndt.h2sPpm >= 10.0 ? ' kpi-crit' : (ndt.h2sPpm >= 2.0 ? ' kpi-warn' : ''));
+
+  elKpiTemp.textContent = `${ndt.tempC.toFixed(1)} °C`;
+  elKpiMaopSub.textContent = `${dict.safeMaopPrefix} ${ndt.maopSafeMpa.toFixed(1)} MPa`;
+  elKpiLoc.textContent = `${ndt.chainageM.toFixed(2)} m · ${ndt.clockPos}`;
+
+  if (ndt.status === 'critical') {
+    elNdtStatusPill.textContent = dict.ndtStatusCritical;
+    elNdtStatusPill.className = 'ndt-status status-critical';
+  } else if (ndt.status === 'warning') {
+    elNdtStatusPill.textContent = dict.ndtStatusWarning;
+    elNdtStatusPill.className = 'ndt-status status-warning';
+  } else {
+    elNdtStatusPill.textContent = dict.ndtStatusNormal;
+    elNdtStatusPill.className = 'ndt-status status-normal';
+  }
+
   // =========================================================================
   // PASS 1: MAIN FULLSCREEN RENDER
   // =========================================================================
@@ -654,6 +960,14 @@ if (qpS !== null && !Number.isNaN(parseFloat(qpS))) {
 }
 if (urlParams.get('pause') === '1') {
   state.playing = false;
+}
+if (urlParams.get('ndt') === 'table') {
+  for (const an of pipeline.NDT_ANOMALIES) {
+    loggedAnomalyMap.set(an.id, { meta: an, ts: 0 });
+  }
+  document.querySelectorAll('.ndt-tab').forEach((t) => t.classList.toggle('active', t.dataset.tab === 'table'));
+  document.getElementById('pane-wave').classList.remove('active');
+  document.getElementById('pane-table').classList.add('active');
 }
 applyLanguage(currentLang);
 

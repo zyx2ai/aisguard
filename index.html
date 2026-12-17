@@ -24,7 +24,7 @@
       <div class="brand-dot"></div>
       <div>
         <h1 data-i18n="brandTitle">AisGuard · CTbot-PA12CF Pipeline Inspection</h1>
-        <p data-i18n="brandSub">Chain-Type Magnetic Robot · 2-DOF Micro Gimbal · Optical Dome · 488 g</p>
+        <p data-i18n="brandSub">Chain-Type Magnetic Robot · 2-DOF Gimbal · UT / MFL / Gas / IR NDT · 521 g</p>
       </div>
     </div>
     <div class="header-right">
@@ -83,6 +83,10 @@
       <label class="toggle-row">
         <input type="checkbox" id="chk-shell" checked />
         <span data-i18n="chkShell">Clear PC Shell &amp; Optical Dome</span>
+      </label>
+      <label class="toggle-row">
+        <input type="checkbox" id="chk-ndt-sensors" checked />
+        <span data-i18n="chkNdtSensors">NDT Sensor Suite (UT/MFL/Gas/IR)</span>
       </label>
       <label class="toggle-row">
         <input type="checkbox" id="chk-beams" checked />
@@ -175,7 +179,7 @@
         </div>
         <div class="fasm-meta">
           <span><span data-i18n="fasmMaf">10× N54 Adhesion</span>: <b id="tel-maf">32.0 N</b></span>
-          <span><span data-i18n="fasmMass">Mass</span>: <b>488.2 g</b></span>
+          <span><span data-i18n="fasmMass">Mass</span>: <b>521.2 g</b></span>
         </div>
       </div>
     </div>
@@ -184,6 +188,96 @@
       Left-drag Orbit · Scroll Zoom · Right-drag Pan (Free Orbit Mode)
     </div>
   </aside>
+
+  <!-- Bottom Multi-Sensor NDT Telemetry & Scientific Inspection Data Console -->
+  <section class="ndt-dock" id="ndt-dock">
+    <div class="ndt-header">
+      <div class="ndt-title-wrap">
+        <span class="ndt-title" data-i18n="ndtTitle">Multi-Sensor NDT Pipeline Integrity Console</span>
+        <span class="ndt-spec">DN125 Sch 40 · API 5L X52 · t_nom 6.55 mm · MAOP 6.4 MPa</span>
+        <span class="ndt-status status-normal" id="ndt-status-pill">NORMAL</span>
+      </div>
+      <div class="ndt-actions">
+        <button class="ndt-tab active" data-tab="wave" data-i18n="ndtTabWave">Live Waveforms</button>
+        <button class="ndt-tab" data-tab="table" id="btn-tab-table"><span data-i18n="ndtTabTable">Anomaly Log</span> (<span id="ndt-log-count">0</span>)</button>
+        <button class="ndt-btn" id="btn-export-csv" data-i18n="ndtExportCsv">Export CSV</button>
+        <button class="ndt-btn" id="btn-toggle-ndt" title="Collapse / Expand">▾</button>
+      </div>
+    </div>
+
+    <div class="ndt-body" id="ndt-body">
+      <!-- KPI Strip -->
+      <div class="ndt-kpi-strip">
+        <div class="ndt-kpi" id="kpi-ut-box">
+          <span class="k" data-i18n="kpiUt">UT Wall Thickness</span>
+          <span class="v" id="kpi-ut">6.55 mm</span>
+          <span class="sub" id="kpi-ut-sub">0.0% loss · t_min 4.50</span>
+        </div>
+        <div class="ndt-kpi" id="kpi-mfl-box">
+          <span class="k" data-i18n="kpiMfl">MFL Flux Leakage ΔB</span>
+          <span class="v" id="kpi-mfl">0.24 mT</span>
+          <span class="sub" data-i18n="kpiMflSub">4-Ch Hall · N54 Mag</span>
+        </div>
+        <div class="ndt-kpi" id="kpi-ch4-box">
+          <span class="k" data-i18n="kpiCh4">CH₄ Gas Sniffer</span>
+          <span class="v" id="kpi-ch4">8 ppm</span>
+          <span class="sub" id="kpi-ch4-sub">0.02% LEL · LDAR</span>
+        </div>
+        <div class="ndt-kpi" id="kpi-h2s-box">
+          <span class="k" data-i18n="kpiH2s">H₂S Toxic Gas</span>
+          <span class="v" id="kpi-h2s">0.0 ppm</span>
+          <span class="sub" data-i18n="kpiH2sSub">Limit &lt; 10 ppm</span>
+        </div>
+        <div class="ndt-kpi">
+          <span class="k" data-i18n="kpiTemp">IR Wall Temp</span>
+          <span class="v" id="kpi-temp">46.5 °C</span>
+          <span class="sub" id="kpi-maop-sub">Safe MAOP 6.4 MPa</span>
+        </div>
+        <div class="ndt-kpi">
+          <span class="k" data-i18n="kpiLoc">Chainage · Clock</span>
+          <span class="v" id="kpi-loc">1.20 m · 12:00</span>
+          <span class="sub" id="kpi-loc-sub">API 570 Reference</span>
+        </div>
+      </div>
+
+      <!-- Tab 1: Live 3-Channel Waveform Canvas -->
+      <div class="ndt-pane active" id="pane-wave">
+        <div class="ndt-canvas-wrap">
+          <canvas id="ndt-canvas"></canvas>
+          <div class="ndt-legend">
+            <span class="leg ut"><i class="dot"></i><span data-i18n="legUt">UT Wall (mm)</span></span>
+            <span class="leg crit"><i class="dash"></i><span data-i18n="legCrit">API 570 Limit (4.50 mm)</span></span>
+            <span class="leg mfl"><i class="dot"></i><span data-i18n="legMfl">MFL ΔB (mT)</span></span>
+            <span class="leg gas"><i class="dot"></i><span data-i18n="legGas">CH₄ Gas (ppm)</span></span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Tab 2: Scientific Anomaly Report Table -->
+      <div class="ndt-pane" id="pane-table">
+        <div class="ndt-table-scroll">
+          <table class="ndt-table">
+            <thead>
+              <tr>
+                <th data-i18n="thId">ID</th>
+                <th data-i18n="thPos">Chainage / Clock</th>
+                <th data-i18n="thDefect">Detected Anomaly</th>
+                <th data-i18n="thMethod">NDT Sensors</th>
+                <th data-i18n="thUt">UT t_rem</th>
+                <th data-i18n="thMfl">MFL ΔB</th>
+                <th data-i18n="thGas">CH₄ / H₂S</th>
+                <th data-i18n="thTemp">IR Temp</th>
+                <th data-i18n="thAction">API 570 / ASME B31G Action</th>
+              </tr>
+            </thead>
+            <tbody id="ndt-table-body">
+              <tr class="empty-row"><td colspan="9" data-i18n="tblEmpty">Scanning pipeline... Anomalies will be automatically logged here.</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </section>
 
   <!-- Loading Overlay -->
   <div id="loading-overlay">
