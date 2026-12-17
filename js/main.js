@@ -74,14 +74,144 @@ const ctbot = createCTbot();
 scene.add(ctbot.root);
 
 // =========================================================================
-// 3. SCENARIO STATE MACHINE & UI BINDINGS
+// 3. BILINGUAL I18N (ENGLISH DEFAULT + ONE-CLICK EN / 中文 TOGGLE)
+// =========================================================================
+const I18N = {
+  en: {
+    pageTitle: 'AisGuard · CTbot Oil & Gas Pipeline In-Situ Inspection — 3D WebGL',
+    brandTitle: 'AisGuard · CTbot-PA12CF Pipeline Inspection',
+    brandSub: 'Chain-Type Magnetic Robot · 2-DOF Micro Gimbal · Optical Dome · 488 g',
+    secScenarios: 'Inspection Scenarios',
+    scenAuto: 'Full Mission Auto-Loop',
+    scenExtStraight: '1. Exterior Straight Run',
+    scenExtFlange: '2. Active-Pitch Flange Climb',
+    scenExtElbow: '3. Helical Yaw + 90° Ext Elbow',
+    scenIntStraight: '4. Interior Defect Scan',
+    scenIntElbow: '5. Interior Helix + 90° Bend',
+    secPlayback: 'Playback & Camera',
+    btnPause: 'Pause',
+    btnPlay: 'Resume',
+    btnReset: 'Reset',
+    lblSpeed: 'Travel Speed',
+    camFollow: 'Smart Follow',
+    camMacro: 'Macro Close-Up',
+    camOrbit: 'Free Orbit',
+    camOverview: 'Overview',
+    secVisuals: 'Structure & Visuals',
+    chkCutaway: 'Interior Cutaway Window',
+    chkShell: 'Clear PC Shell & Optical Dome',
+    chkBeams: 'Gimbal LED Inspection Beam',
+    chkManualGimbal: 'Manual 2-DOF Gimbal Control',
+    lblGimbalYaw: 'Gimbal Yaw',
+    lblGimbalPitch: 'Gimbal Pitch',
+    secFpv: '2-DOF Gimbal Live Feed (FPV)',
+    secTelemetry: 'Real-Time Kinematics & FASM Telemetry',
+    metVel: 'Travel Speed',
+    metRoll: 'Roll Angle ρ',
+    metYawBeta: 'Non-Holonomic Yaw β',
+    metPitch1: 'Head Pitch δ₁',
+    metPitch4: 'Tail Pitch δ₃',
+    metChord: 'Rigid Link Chord',
+    fasmTitle: 'Modified FASM Stability',
+    fasmMaf: '10× N54 Adhesion',
+    fasmMass: 'Mass',
+    fasmStable: 'STABLE',
+    fasmCaution: 'CAUTION',
+    scanInt: 'INTERIOR SCAN',
+    scanExt: 'EXTERIOR SCAN',
+    hintFooter: 'Left-drag Orbit · Scroll Zoom · Right-drag Pan (Free Orbit Mode)',
+    loadingText: 'Initializing Oil & Gas Pipeline PBR Scene & CTbot Assembly...',
+    stages: {
+      ext_straight: 'Scene 1 · Exterior Straight Inspection',
+      ext_flange: 'Scene 2 · Active Head Lift + Bolted Flange Climb',
+      ext_elbow: 'Scene 3 · Helical Yaw + 90° Pure-Pitch Elbow',
+      int_straight: 'Scene 4 · Interior Straight + Defect Detection',
+      int_elbow: 'Scene 5 · Interior Helical Climb + 90° Elbow',
+    },
+    modes: {
+      forward: 'Forward · Synchronous Straight',
+      curved_lift: 'Curved-Body · Active Head Pitch-Up',
+      curved_flange: 'Curved-Body · Surface-Locked Flange Climb',
+      forward_yaw: 'Forward-Yaw · Differential Helical Climb',
+      pure_pitch: 'Pure-Pitch · 90° Elbow Articulation',
+    },
+  },
+  zh: {
+    pageTitle: 'AisGuard · CTbot 油气管道原位巡检 — 3D WebGL 仿真演示',
+    brandTitle: 'AisGuard · CTbot-PA12CF 油气管道原位巡检仿真',
+    brandSub: '链式磁轮机器人 · 2-DOF 微型云台 · 真半球透明光学罩 · 488 g',
+    secScenarios: '巡检场景切换',
+    scenAuto: '全流程自动巡检',
+    scenExtStraight: '1. 管道外壁直行',
+    scenExtFlange: '2. 主动俯仰跨法兰',
+    scenExtElbow: '3. 螺旋偏航 + 90° 外弯',
+    scenIntStraight: '4. 管内直行检缺陷',
+    scenIntElbow: '5. 管内螺旋爬壁 + 90° 弯',
+    secPlayback: '播放与视角控制',
+    btnPause: '暂停',
+    btnPlay: '继续播放',
+    btnReset: '重置起点',
+    lblSpeed: '巡检速度',
+    camFollow: '智能跟随',
+    camMacro: '微距特写',
+    camOrbit: '自由轨道',
+    camOverview: '全景总览',
+    secVisuals: '结构与视觉选项',
+    chkCutaway: '管内段透明剖视窗',
+    chkShell: '高透 PC 防护外壳与球罩',
+    chkBeams: '云台 LED 补光光束',
+    chkManualGimbal: '手动控制 2-DOF 云台',
+    lblGimbalYaw: '云台偏航 Yaw',
+    lblGimbalPitch: '云台俯仰 Pitch',
+    secFpv: '2-DOF 云台实时图传（FPV）',
+    secTelemetry: '实时运动学与 FASM 稳定性遥测',
+    metVel: '行进速度',
+    metRoll: '滚转角 ρ',
+    metYawBeta: '非完整偏航 β',
+    metPitch1: '首节俯仰 δ₁',
+    metPitch4: '尾节俯仰 δ₃',
+    metChord: '刚性链节距',
+    fasmTitle: 'Modified FASM 稳定裕度',
+    fasmMaf: '10× N54 磁吸附',
+    fasmMass: '质量',
+    fasmStable: '稳定',
+    fasmCaution: '预警',
+    scanInt: '管内巡检',
+    scanExt: '管外巡检',
+    hintFooter: '鼠标左键旋转 · 滚轮缩放 · 右键平移（自由轨道模式下生效）',
+    loadingText: '正在初始化工业油气管道 PBR 场景与 CTbot 装配体...',
+    stages: {
+      ext_straight: '场景 1 · 管道外壁直行巡检',
+      ext_flange: '场景 2 · 主动抬头 + 贴壁跨越法兰',
+      ext_elbow: '场景 3 · 差速螺旋偏航 + 外壁 90° 纯俯仰弯',
+      int_straight: '场景 4 · 管内直行 + 缺陷巡检',
+      int_elbow: '场景 5 · 管内螺旋爬壁 + 90° 纯俯仰弯',
+    },
+    modes: {
+      forward: 'Forward · 同步直行',
+      curved_lift: 'Curved-Body · 首节主动抬头',
+      curved_flange: 'Curved-Body · 贴壁跨法兰',
+      forward_yaw: 'Forward-Yaw · 差速偏航螺旋',
+      pure_pitch: 'Pure-Pitch · 90°弯头纯俯仰',
+    },
+  },
+};
+
+const urlParams = new URLSearchParams(window.location.search);
+const qpLang = urlParams.get('lang');
+let savedLang = null;
+try { savedLang = localStorage.getItem('aisguard_lang'); } catch (_) {}
+let currentLang = (qpLang === 'en' || qpLang === 'zh') ? qpLang : ((savedLang === 'en' || savedLang === 'zh') ? savedLang : 'en');
+
+// =========================================================================
+// 4. SCENARIO STATE MACHINE & UI BINDINGS
 // =========================================================================
 const SCENARIOS = {
-  ext_straight: { path: 'ext', start: 1.20, end: pipeline.EXT_S1 - 0.80, label: '场景 1 · 管道外壁直行巡检' },
-  ext_flange:   { path: 'ext', start: pipeline.EXT_S1 - 0.80, end: pipeline.EXT_S6 + 1.15, label: '场景 2 · 主动抬头 + 贴壁跨越法兰' },
-  ext_elbow:    { path: 'ext', start: pipeline.EXT_S6 + 1.15, end: pipeline.EXT_TOTAL - 0.15, label: '场景 3 · 差速螺旋偏航 + 外壁 90° 纯俯仰弯' },
-  int_straight: { path: 'int', start: 1.20, end: 3.70, label: '场景 4 · 管内直行 + 缺陷巡检' },
-  int_elbow:    { path: 'int', start: 3.70, end: pipeline.INT_TOTAL - 0.15, label: '场景 5 · 管内螺旋爬壁 + 90° 纯俯仰弯' },
+  ext_straight: { path: 'ext', start: 1.20, end: pipeline.EXT_S1 - 0.80 },
+  ext_flange:   { path: 'ext', start: pipeline.EXT_S1 - 0.80, end: pipeline.EXT_S6 + 1.15 },
+  ext_elbow:    { path: 'ext', start: pipeline.EXT_S6 + 1.15, end: pipeline.EXT_TOTAL - 0.15 },
+  int_straight: { path: 'int', start: 1.20, end: 3.70 },
+  int_elbow:    { path: 'int', start: 3.70, end: pipeline.INT_TOTAL - 0.15 },
 };
 
 const AUTO_ORDER = ['ext_straight', 'ext_flange', 'ext_elbow', 'int_straight', 'int_elbow'];
@@ -102,6 +232,7 @@ const state = {
 
 // DOM References
 const elStageLabel = document.getElementById('stage-label');
+const elBtnLang = document.getElementById('btn-lang');
 const elBtnPlay = document.getElementById('btn-play');
 const elBtnReset = document.getElementById('btn-reset');
 const elSliderSpeed = document.getElementById('slider-speed');
@@ -163,9 +294,32 @@ document.querySelectorAll('#camera-buttons .btn').forEach((btn) => {
   });
 });
 
+function applyLanguage(lang) {
+  currentLang = lang === 'zh' ? 'zh' : 'en';
+  try { localStorage.setItem('aisguard_lang', currentLang); } catch (_) {}
+  const dict = I18N[currentLang];
+  document.documentElement.lang = currentLang === 'zh' ? 'zh-CN' : 'en';
+  document.title = dict.pageTitle;
+
+  document.querySelectorAll('[data-i18n]').forEach((el) => {
+    const key = el.getAttribute('data-i18n');
+    if (dict[key]) el.textContent = dict[key];
+  });
+
+  elBtnPlay.textContent = state.playing ? dict.btnPause : dict.btnPlay;
+  elBtnLang.querySelectorAll('.lang-opt').forEach((opt) => {
+    opt.classList.toggle('active', opt.dataset.lang === currentLang);
+  });
+}
+
+elBtnLang.addEventListener('click', () => {
+  applyLanguage(currentLang === 'en' ? 'zh' : 'en');
+});
+
 elBtnPlay.addEventListener('click', () => {
   state.playing = !state.playing;
-  elBtnPlay.textContent = state.playing ? '暂停' : '继续播放';
+  const dict = I18N[currentLang];
+  elBtnPlay.textContent = state.playing ? dict.btnPause : dict.btnPlay;
 });
 
 elBtnReset.addEventListener('click', () => {
@@ -407,12 +561,13 @@ function animate() {
   const midYawBeta = Math.max(axleFrames[0].yawBetaDeg, axleFrames[2].yawBetaDeg);
   const chordMm = axleFrames[0].center.distanceTo(axleFrames[1].center) * 100;
 
-  // Update HUD Readouts
-  elStageLabel.textContent = curScen.label;
-  elTelMode.textContent = solved.motionMode;
+  // Update HUD Readouts (localized EN / 中文)
+  const dict = I18N[currentLang];
+  elStageLabel.textContent = dict.stages[curScenKey];
+  elTelMode.textContent = dict.modes[solved.motionModeKey] || dict.modes.forward;
   elTelMode.className = 'mode-banner'
-    + (solved.motionMode.startsWith('Curved-Body') ? ' mode-pitch' : '')
-    + (solved.motionMode.startsWith('Forward-Yaw') ? ' mode-yaw' : '');
+    + ((solved.motionModeKey === 'curved_lift' || solved.motionModeKey === 'curved_flange') ? ' mode-pitch' : '')
+    + (solved.motionModeKey === 'forward_yaw' ? ' mode-yaw' : '');
   elTelVel.textContent = `${(v * 100).toFixed(1)} mm/s`;
   elTelRoll.textContent = `${midRoll.toFixed(1)}°`;
   elTelYawBeta.textContent = `${midYawBeta.toFixed(1)}°`;
@@ -429,7 +584,7 @@ function animate() {
   );
   const fasmPct = Math.round(fasm.margin * 100);
   elTelFasmBar.style.width = `${fasmPct}%`;
-  elTelFasmVal.textContent = `${fasm.margin.toFixed(2)} · ${fasm.margin > 0.45 ? 'STABLE' : 'CAUTION'}`;
+  elTelFasmVal.textContent = `${fasm.margin.toFixed(2)} · ${fasm.margin > 0.45 ? dict.fasmStable : dict.fasmCaution}`;
   elTelFasmVal.className = fasm.margin > 0.45 ? 'fasm-ok' : 'fasm-warn';
   elTelMaf.textContent = `${fasm.mafN.toFixed(1)} N`;
 
@@ -437,10 +592,10 @@ function animate() {
   const pDeg = THREE.MathUtils.radToDeg(curPitchRad);
   elPipGimbal.textContent = `YAW ${yDeg >= 0 ? '+' : ''}${yDeg.toFixed(1)}° | PITCH ${pDeg >= 0 ? '+' : ''}${pDeg.toFixed(1)}°`;
   if (lockedDefect) {
-    elPipDefect.textContent = lockedDefect.name;
+    elPipDefect.textContent = currentLang === 'zh' ? lockedDefect.nameZh : lockedDefect.nameEn;
     elPipDefect.className = 'defect-alert';
   } else {
-    elPipDefect.textContent = curScen.path === 'int' ? 'INTERIOR SCAN' : 'EXTERIOR SCAN';
+    elPipDefect.textContent = curScen.path === 'int' ? dict.scanInt : dict.scanExt;
     elPipDefect.className = 'defect-idle';
   }
 
@@ -481,8 +636,7 @@ window.addEventListener('resize', () => {
   renderer.setSize(window.innerWidth, window.innerHeight);
 });
 
-// Optional URL query params for deep-linking scenes (e.g. ?mode=ext_flange&cam=macro&s=3.55)
-const urlParams = new URLSearchParams(window.location.search);
+// Optional URL query params for deep-linking scenes (e.g. ?mode=ext_flange&cam=macro&s=3.55&lang=en)
 const qpMode = urlParams.get('mode');
 const qpCam = urlParams.get('cam');
 const qpS = urlParams.get('s');
@@ -500,8 +654,8 @@ if (qpS !== null && !Number.isNaN(parseFloat(qpS))) {
 }
 if (urlParams.get('pause') === '1') {
   state.playing = false;
-  elBtnPlay.textContent = '继续播放';
 }
+applyLanguage(currentLang);
 
 // Hide loading overlay smoothly once scene is ready
 requestAnimationFrame(() => {

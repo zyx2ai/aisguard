@@ -1,86 +1,90 @@
-# AisGuard — CTbot-PA12CF 油气管道原位巡检机器人
+# AisGuard — CTbot-PA12CF Oil & Gas Pipeline In-Situ Inspection Robot
 
-基于链式磁轮机构（Chain-Type Magnetic Wheeled Robot, CTbot）设计的油气管道原位巡检系统，包含 **PA12-CF 拓扑减重 3D CAD 装配体（488.2 g）**、**静应力有限元 FEA 验证** 以及 **Three.js PBR 物理真实感 WebGL 巡检仿真演示**。
+[![Live WebGL Demo](https://img.shields.io/badge/Live%20Demo-Cloudflare%20Workers-F38020?style=for-the-badge&logo=cloudflare&logoColor=white)](https://aisguard.zyx2it-7c8.workers.dev/)
+[![Three.js WebGL](https://img.shields.io/badge/Three.js-PBR%20WebGL-000000?style=for-the-badge&logo=threedotjs&logoColor=white)](https://aisguard.zyx2it-7c8.workers.dev/)
+[![Bilingual UI](https://img.shields.io/badge/UI-EN%20%2F%20%E4%B8%AD%E6%96%87-38BDF8?style=for-the-badge)](https://aisguard.zyx2it-7c8.workers.dev/?lang=en)
 
-> **在线仿真特性**：严格遵循真实非完整约束（Non-holonomic）+ 26.00 mm 刚性链节距求解 + 首节主动俯仰抬头跨法兰 + 90° 弯头纯俯仰过弯 + 2-DOF 微型云台实时 FPV 画中画与缺陷锁定。
+**AisGuard** is an interactive 3D WebGL engineering showcase and mechanical design package for **CTbot-PA12CF** — a 488.2 g chain-type magnetic wheeled robot engineered for in-situ inspection of integrated oil & gas pipeline–valve–vessel systems.
+
+- **Live Interactive WebGL Demo**: **[https://aisguard.zyx2it-7c8.workers.dev/](https://aisguard.zyx2it-7c8.workers.dev/)** *(English default with one-click **EN / 中文** switcher in the top-right header)*
+- **Direct Scene Deep-Links**:
+  - [Active-Pitch Bolted Flange Climb](https://aisguard.zyx2it-7c8.workers.dev/?mode=ext_flange&cam=follow)
+  - [Helical Yaw + 90° Exterior Pure-Pitch Elbow](https://aisguard.zyx2it-7c8.workers.dev/?mode=ext_elbow&cam=follow)
+  - [Interior Cutaway Defect Scan + 2-DOF Gimbal FPV](https://aisguard.zyx2it-7c8.workers.dev/?mode=int_straight&cam=follow)
+  - [Chinese UI (`?lang=zh`)](https://aisguard.zyx2it-7c8.workers.dev/?lang=zh)
 
 ---
 
-## 一、WebGL 实时巡检仿真演示截图
+## 1. Real-Time WebGL Inspection Simulation
 
-### 1. 主动抬头 + 贴壁跨越螺栓法兰（`Curved-Body`）
-后 4 轴（8 只 N54 磁轮）磁吸锚定于钢管外壁，首节通过 SGC 差动耦合力矩主动俯仰抬头至 `+36.6°` 搭上 8 螺栓法兰上沿，其余各轴紧贴金属垂直端面与锐角棱边翻越，刚性轴距误差 `< 0.001 mm`。
+The WebGL simulator solves CTbot's **physically constrained 5-axle rigid-link kinematics** in real time:
+- **Exact Rigid Chord Constraint**: Binary-search solver maintains exact `26.00 mm` axle-to-axle link lengths (`error < 0.001 mm`) across sharp 90° steel flange edges and elbows.
+- **Non-Holonomic Differential Steering**: Zero artificial sideways "crab-walking" — helical climbing generates a true 3D path tangent and non-holonomic yaw angle (`β` up to `37.8°`) so wheels roll strictly along the helix.
+- **Closed-Loop Active Head Pitching**: Rear 4 axles clamp magnetically onto the pipe while the front head unit pitches up (`+36.6°`) to clear vertical bolted flanges cleanly.
+- **Pure-Pitch 90° Elbow Negotiation**: Rolls onto the `ρ = 90°` equatorial flank prior to horizontal elbows so the 90° bend lies 100% within CTbot's 1-DOF SGC pitch plane (`β = 0.0°`).
+- **Dual-Pass Live 2-DOF Gimbal FPV**: Real onboard `PerspectiveCamera` with volumetric LED inspection beam locks onto interior weld spatter and corrosion cracks.
 
-![主动俯仰跨越螺栓法兰](./docs/images/sim_flange_climb.png)
+### Active Head Pitch-Up & Bolted Flange Climb (`Curved-Body`)
+![Active Head Pitch-Up and Bolted Flange Climb](./docs/images/sim_flange_climb.png)
 
-### 2. 管内直行缺陷巡检 + 2-DOF 云台实时 FPV 锁定（`Forward`）
-机器人沿剖视管道内底直行巡检，2-DOF 微型云台自动偏航/俯仰（`YAW -42.0° / PITCH +14.0°`）并开启 LED 补光光束锁定管壁焊渣与腐蚀裂纹，右上角实时回传机载光学视角（FPV）。
+### Interior Cutaway Defect Detection & 2-DOF Gimbal FPV (`Forward`)
+![Interior Cutaway Defect Detection and Gimbal FPV](./docs/images/sim_interior_defect.png)
 
-![管内直行与2-DOF云台FPV缺陷检测](./docs/images/sim_interior_defect.png)
-
-### 3. 非完整差速偏航螺旋爬壁（`Forward-Yaw`）与 90° 弯头纯俯仰过弯（`Pure-Pitch`）
-由于 4 个链节铰链仅具备 1-DOF 俯仰自由度，进入水平 90° 弯头前，机器人先通过左右轮排差速转向以真实偏航角 `β = 37.8°` 走 3D 螺旋线爬至外侧壁（`ρ = 90°`），随后以 `β = 0°` 纯俯仰模式零侧滑通过 90° 弯头。
-
-| 差速偏航螺旋爬壁（`Forward-Yaw`, `β = 37.8°`） | 90° 弯头外侧壁纯俯仰过弯（`Pure-Pitch`, `ρ = 90.0°`） |
+### Differential Helical Climb (`Forward-Yaw`) & 90° Elbow Articulation (`Pure-Pitch`)
+| Differential Helical Climb (`Forward-Yaw`, `β = 37.8°`) | 90° Outer-Flank Elbow (`Pure-Pitch`, `ρ = 90.0°`, `β = 0.0°`) |
 | :---: | :---: |
-| ![差速偏航螺旋爬壁](./docs/images/sim_helical_yaw.png) | ![90度弯头纯俯仰过弯](./docs/images/sim_elbow_turn.png) |
+| ![Differential Helical Climb](./docs/images/sim_helical_yaw.png) | ![90-Degree Pure-Pitch Elbow](./docs/images/sim_elbow_turn.png) |
 
 ---
 
-## 二、机器人 3D CAD 多视角装配展示（Fusion 360）
+## 2. 3D CAD Mechanical Architecture (Fusion 360)
 
-- **结构轻量化**：躯干与驱动节采用 **PA12-CF 碳纤尼龙** 拓扑镂空拱板 + 冷却窗口机架，整机质量 **488.2 g**，重心高度仅 **21.15 mm**。
-- **前端光学感知**：2-DOF 微型蜗轮蜗杆云台（Yaw ±85° / Pitch -25°~+55°）搭配 **R15.3 mm 真半球高透聚碳酸酯（PC）光学罩**，全工作空间 33/33 姿态零干涉。
-- **传动与磁吸**：10× N54 强磁轮（25×9 mm，实测吸附力 ~32 N）+ 双排 `m=0.6` 同步齿轮链（SGC）+ 4× Φ12 mm 带磁编码器行星减速电机 + 柔性 FPC 排线。
+- **Topology-Lightweighted PA12-CF Chassis**: Carbon-fiber nylon (`PA12-CF`) arch plates with 4 weight-relief pockets and open cooling-window dual-motor cradles reduce total robot mass to **488.2 g** with a low center of mass (`COM_Y = 21.15 mm`).
+- **2-DOF Micro Worm-Gear Gimbal & Hemispherical Optical Dome**: Compact dual-worm pan/tilt turret (`Yaw ±85°`, `Pitch -25° to +55°`) enclosed in a crystal-clear **R15.3 mm hemispherical polycarbonate (PC) optical dome**, verified **33/33 collision-free** across the full workspace.
+- **Synchronized Gear Chain (SGC) & N54 Magnetic Wheels**: 10× Ø25×9 mm N54 ring-magnet wheels with ferromagnetic soft-iron yokes (`~32 N` total adhesion), dual-row `m = 0.6` SGC spur gear trains, 4× Ø12 mm encoder gearmotors, and flexible FPC ribbon interconnect.
 
-| 前斜等轴测视图（2-DOF 云台 + 半球光学罩） | 后斜等轴测视图（尾部后视相机 + 脐带缆护套） |
+| Front Isometric CAD View (2-DOF Gimbal & Optical Dome) | Rear Isometric CAD View (Rear Camera Pod & Cable Gland) |
 | :---: | :---: |
-| ![前斜等轴测CAD视图](./docs/images/robot_cad_iso_front.png) | ![后斜等轴测CAD视图](./docs/images/robot_cad_iso_rear.png) |
+| ![Front Isometric CAD View](./docs/images/robot_cad_iso_front.png) | ![Rear Isometric CAD View](./docs/images/robot_cad_iso_rear.png) |
 
-| 侧视图（5 轴磁轮、SGC 齿轮链与拓扑减重孔） | 俯视图（双排差速布局、STM32 主控板与云台机构） |
+| Side Elevation (5-Axle SGC Chain & PA12-CF Arch Pockets) | Top View (Dual-Row SGC Trains & Central STM32 PCB) |
 | :---: | :---: |
-| ![侧视CAD视图](./docs/images/robot_cad_side.png) | ![俯视CAD视图](./docs/images/robot_cad_top.png) |
+| ![Side Elevation CAD View](./docs/images/robot_cad_side.png) | ![Top CAD View](./docs/images/robot_cad_top.png) |
 
 ---
 
-## 三、静应力有限元（FEA）结构校核
+## 3. Static Stress FEA Validation
 
-针对 **40 mm 悬臂跨沟工况**、**轮轴支反力** 及 **10 N 管壁磕碰冲击** 开展的静态应力分析结果如下（全部工况最小安全系数均 **> 15×**，远超工程安全标准）：
+Finite element structural verification covering the **40 mm cantilever trench-crossing load**, **Ø3.0 mm AISI 304 wheel axle bending**, and **10 N localized pipe-wall bump impact on the 1.3 mm hemispherical PC optical dome** (all load cases achieve **Safety Factor > 15×**):
 
-- **躯干拱板（2D CST 平面应力）**：峰值 Von Mises 应力 `11.36 MPa`，最大位移 `15.16 μm`
-- **Φ3.0 mm AISI 304 轮轴（70 单元梁模型）**：峰值弯曲应力 `13.14 MPa`，最小安全系数 `15.60×`
-- **1.3 mm 真半球 PC 光学罩（壳单元分析）**：10 N 局部点冲击峰值应力 `3.99 MPa`，安全系数 `15.53×`（较平顶方罩抗冲击强度提升 **+130%**）
+- **Torso Arch Link Plate (2D Plane-Stress CST FEM)**: Peak Von Mises `11.36 MPa`, max deflection `15.16 μm`.
+- **Ø3.0 mm AISI 304 Wheel Axle (70-Elem Beam FEM)**: Peak bending stress `13.14 MPa`, min safety factor `15.60×`.
+- **1.3 mm Hemispherical PC Optical Dome (Shell FEA)**: Peak impact stress `3.99 MPa` under 10 N wall bump, safety factor `15.53×` (**+130% stronger** than a flat-top box canopy via membrane dome action).
 
-![静应力FEA云图与安全系数面板](./docs/images/fea_stress_dashboard.png)
+![Static Stress FEA Dashboard](./docs/images/fea_stress_dashboard.png)
 
 ---
 
-## 四、核心技术参数
+## 4. Technical Specifications
 
-| 参数项 | 规格数值 |
+| Parameter | Specification |
 | :--- | :--- |
-| 整机外包络尺寸 | `131.0 × 70.2 × 53.6 mm`（单节刚性轴距 `26.0 mm`） |
-| 整机质量 / 重心高度 | `488.2 g` / `COM_Y = 21.15 mm` |
-| 机身主体材料 | PA12-CF 碳纤尼龙（SLS/MJF）+ 透明光学 PC 外壳与半球罩 |
-| 磁轮配置与吸附力 | 10× Ø25×9 mm N54 磁轮（DT4C 导磁轭片 + 丁腈橡胶胎），总吸附力 `~32 N` |
-| 前端光学云台 | 2-DOF 微型蜗轮蜗杆云台 + 1080P 微型巡检相机 + 4× 白光 LED |
-| 运动学模式 | `Forward` / `Curved-Body`（40 mm 级台阶主动抬头）/ `Forward-Yaw` / `Pure-Pitch` |
+| Overall Envelope | `131.0 × 70.2 × 53.6 mm` (rigid axle pitch `26.0 mm`) |
+| Total Mass / Center of Mass | `488.2 g` / `COM_Y = 21.15 mm` |
+| Structural Materials | SLS/MJF `PA12-CF` Chassis + Optical Clear `PC` Shell & Hemispherical Dome |
+| Magnetic Adhesion System | 10× Ø25×9 mm N54 Magnetic Wheels (`DT4C` Soft-Iron Yokes + NBR Tire), `~32 N` |
+| Front Perception Module | 2-DOF Worm-Gear Micro Gimbal + 1080P Micro Camera + 4× White LEDs |
+| Locomotion Modes | `Forward` · `Curved-Body` (up to 40 mm step) · `Forward-Yaw` · `Pure-Pitch` |
 
 ---
 
-## 五、部署到 Cloudflare Pages 与本地运行
+## 5. Local Development & Cloudflare Deployment
 
-### Cloudflare Pages 静态部署（零构建步骤）
-1. 登录 Cloudflare Dashboard → **Workers & Pages** → **Create** → **Pages** → **Connect to Git**，选择本仓库 `zyx2ai/aisguard`。
-2. 构建配置：
-   - **Production branch**: `main`
-   - **Framework preset**: `None`
-   - **Build command**: *(留空)*
-   - **Build output directory**: `/`
-3. 支持 URL 参数直达指定场景，例如：`/?mode=ext_flange&cam=follow`、`/?mode=int_straight&cam=macro`。
-
-### 本地运行
+### Run Locally
 ```bash
 python3 -m http.server 8765
 ```
-浏览器打开 `http://127.0.0.1:8765` 即可交互体验。
+Open `http://127.0.0.1:8765` in any modern WebGL browser.
+
+### Cloudflare Workers Static Assets (Zero-Build)
+This repository ships with [`wrangler.jsonc`](./wrangler.jsonc) and [`.assetsignore`](./.assetsignore) pre-configured for Cloudflare Workers Static Assets (`npx wrangler deploy`), deployed live at **[https://aisguard.zyx2it-7c8.workers.dev/](https://aisguard.zyx2it-7c8.workers.dev/)**.

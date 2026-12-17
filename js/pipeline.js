@@ -353,7 +353,7 @@ export function createPipelineEnvironment() {
     new THREE.MeshBasicMaterial({ color: 0xf59e0b, transparent: true, opacity: 0.55, side: THREE.DoubleSide })
   ));
   group.add(spatterGroup);
-  defects.push({ name: 'WELD SPATTER · 焊渣缺陷', pos: d1Pos });
+  defects.push({ id: 'weld_spatter', nameEn: 'WELD SPATTER', nameZh: '焊渣缺陷 · WELD SPATTER', pos: d1Pos });
 
   const d2Pos = new THREE.Vector3(1.45, PIPE_Y + 0.15, -3.4 - R_IN + 0.05);
   const crackGroup = new THREE.Group();
@@ -369,7 +369,7 @@ export function createPipelineEnvironment() {
     new THREE.MeshBasicMaterial({ color: 0xef4444, transparent: true, opacity: 0.6, side: THREE.DoubleSide })
   ));
   group.add(crackGroup);
-  defects.push({ name: 'CORROSION CRACK · 腐蚀裂纹', pos: d2Pos });
+  defects.push({ id: 'corrosion_crack', nameEn: 'CORROSION CRACK', nameZh: '腐蚀裂纹 · CORROSION CRACK', pos: d2Pos });
 
   // =========================================================================
   // 5. RIGOROUS NON-HOLONOMIC + EXACT-STEP + RIGID-LINK KINEMATICS SOLVER!
@@ -694,19 +694,19 @@ export function createPipelineEnvironment() {
       });
     }
 
-    // Determine exact Paper Fig. 3(d) Locomotion Mode!
-    let motionMode = 'Forward · 同步直行';
+    // Determine exact Paper Fig. 3(d) Locomotion Mode key (localized in main.js)!
+    let motionModeKey = 'forward';
     const anyFlange = frames.some(f => f.tag === 'flange_lift' || f.tag === 'flange_climb' || f.tag === 'flange_top' || f.tag === 'flange_descend');
     const anyHelix = frames.some(f => f.tag === 'helical' || f.yawBetaDeg > 2.5);
     const anyElbow = frames.some(f => f.tag === 'elbow_pitch');
     if (activePitchMode) {
-      motionMode = 'Curved-Body · 首节主动抬头';
+      motionModeKey = 'curved_lift';
     } else if (anyFlange) {
-      motionMode = 'Curved-Body · 贴壁跨法兰';
+      motionModeKey = 'curved_flange';
     } else if (anyHelix) {
-      motionMode = 'Forward-Yaw · 差速偏航螺旋';
+      motionModeKey = 'forward_yaw';
     } else if (anyElbow) {
-      motionMode = 'Pure-Pitch · 90°弯头纯俯仰';
+      motionModeKey = 'pure_pitch';
     }
 
     // Trailing umbilical cable samples behind Axle 4
@@ -716,7 +716,7 @@ export function createPipelineEnvironment() {
       trailPts.push(te.center.clone());
     }
 
-    return { frames, trailPts, motionMode, activePitchMode };
+    return { frames, trailPts, motionModeKey, activePitchMode };
   }
 
   function setCutawayTransparent(isTransparent) {
