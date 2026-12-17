@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CTbot 油气管道原位巡检 — 3D WebGL 仿真演示</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><circle cx='16' cy='16' r='14' fill='%230b0f17' stroke='%2338bdf8' stroke-width='3'/><circle cx='16' cy='16' r='5' fill='%2338bdf8'/></svg>" />
+  <link rel="stylesheet" href="./style.css" />
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js",
+        "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"
+      }
+    }
+  </script>
+</head>
+<body>
+  <div id="canvas-container"></div>
+
+  <!-- Top Header Bar -->
+  <header class="hud-header">
+    <div class="brand">
+      <div class="brand-dot"></div>
+      <div>
+        <h1>CTbot-PA12CF 油气管道原位巡检仿真</h1>
+        <p>链式磁轮机器人 · 2-DOF 微型云台 · 真半球透明光学罩 · 488 g</p>
+      </div>
+    </div>
+    <div class="stage-pill" id="stage-badge">
+      <span class="pulse"></span>
+      <span id="stage-label">场景 1 · 管道外壁直行巡检</span>
+    </div>
+  </header>
+
+  <!-- Left Control Dock -->
+  <aside class="hud-panel left-panel">
+    <div class="section">
+      <div class="section-title">巡检场景切换</div>
+      <div class="btn-grid" id="scenario-buttons">
+        <button class="btn active" data-mode="auto">全流程自动巡检</button>
+        <button class="btn" data-mode="ext_straight">1. 管道外壁直行</button>
+        <button class="btn" data-mode="ext_flange">2. 主动俯仰跨法兰</button>
+        <button class="btn" data-mode="ext_elbow">3. 螺旋偏航 + 90° 外弯</button>
+        <button class="btn" data-mode="int_straight">4. 管内直行检缺陷</button>
+        <button class="btn" data-mode="int_elbow">5. 管内螺旋爬壁 + 90° 弯</button>
+      </div>
+    </div>
+
+    <div class="section">
+      <div class="section-title">播放与视角控制</div>
+      <div class="row-btns">
+        <button class="btn primary" id="btn-play">暂停</button>
+        <button class="btn" id="btn-reset">重置起点</button>
+      </div>
+      <label class="slider-row">
+        <span>巡检速度</span>
+        <span id="val-speed">1.0×</span>
+      </label>
+      <input type="range" id="slider-speed" min="0.2" max="2.5" step="0.1" value="1.0" />
+
+      <div class="btn-grid compact" id="camera-buttons">
+        <button class="btn active" data-cam="follow">智能跟随</button>
+        <button class="btn" data-cam="macro">微距特写</button>
+        <button class="btn" data-cam="orbit">自由轨道</button>
+        <button class="btn" data-cam="overview">全景总览</button>
+      </div>
+    </div>
+
+    <div class="section">
+      <div class="section-title">结构与视觉选项</div>
+      <label class="toggle-row">
+        <input type="checkbox" id="chk-cutaway" checked />
+        <span>管内段透明剖视窗</span>
+      </label>
+      <label class="toggle-row">
+        <input type="checkbox" id="chk-shell" checked />
+        <span>高透 PC 防护外壳与球罩</span>
+      </label>
+      <label class="toggle-row">
+        <input type="checkbox" id="chk-beams" checked />
+        <span>云台 LED 补光光束</span>
+      </label>
+      <label class="toggle-row">
+        <input type="checkbox" id="chk-manual-gimbal" />
+        <span>手动控制 2-DOF 云台</span>
+      </label>
+
+      <div id="gimbal-sliders" class="gimbal-controls disabled">
+        <label class="slider-row">
+          <span>云台偏航 Yaw</span>
+          <span id="val-yaw">0°</span>
+        </label>
+        <input type="range" id="slider-yaw" min="-85" max="85" step="1" value="0" />
+        <label class="slider-row">
+          <span>云台俯仰 Pitch</span>
+          <span id="val-pitch">5°</span>
+        </label>
+        <input type="range" id="slider-pitch" min="-25" max="55" step="1" value="5" />
+      </div>
+    </div>
+  </aside>
+
+  <!-- Right Telemetry & Live PiP Camera Panel -->
+  <aside class="hud-panel right-panel">
+    <div class="section">
+      <div class="section-title">
+        <span>2-DOF 云台实时图传（FPV）</span>
+        <span class="rec-tag">● LIVE</span>
+      </div>
+      <div class="pip-frame" id="pip-frame">
+        <div class="pip-reticle">
+          <div class="crosshair-h"></div>
+          <div class="crosshair-v"></div>
+          <div class="corner tl"></div>
+          <div class="corner tr"></div>
+          <div class="corner bl"></div>
+          <div class="corner br"></div>
+        </div>
+        <div class="pip-overlay-top">
+          <span>CAM-01 · 1080P</span>
+          <span id="pip-defect-tag" class="defect-idle">SCANNING</span>
+        </div>
+        <div class="pip-overlay-bot">
+          <span id="pip-gimbal-readout">YAW +0.0° | PITCH +0.0°</span>
+          <span>LED 100%</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="section">
+      <div class="section-title">实时运动学与 FASM 稳定性遥测</div>
+      <div class="mode-banner" id="tel-mode">Forward · 同步直行</div>
+      <div class="telemetry-grid">
+        <div class="metric">
+          <span class="k">行进速度</span>
+          <span class="v" id="tel-vel">60.0 mm/s</span>
+        </div>
+        <div class="metric">
+          <span class="k">滚转角 ρ</span>
+          <span class="v" id="tel-roll">0.0°</span>
+        </div>
+        <div class="metric">
+          <span class="k">非完整偏航 β</span>
+          <span class="v" id="tel-yaw-beta">0.0°</span>
+        </div>
+        <div class="metric">
+          <span class="k">首节俯仰 δ₁</span>
+          <span class="v" id="tel-pitch1">0.0°</span>
+        </div>
+        <div class="metric">
+          <span class="k">尾节俯仰 δ₃</span>
+          <span class="v" id="tel-pitch4">0.0°</span>
+        </div>
+        <div class="metric">
+          <span class="k">刚性链节距</span>
+          <span class="v" id="tel-chord">26.0 mm</span>
+        </div>
+      </div>
+
+      <div class="fasm-box">
+        <div class="fasm-head">
+          <span>Modified FASM 稳定裕度</span>
+          <span id="tel-fasm-val" class="fasm-ok">0.92 · STABLE</span>
+        </div>
+        <div class="fasm-bar-bg">
+          <div class="fasm-bar-fill" id="tel-fasm-bar" style="width: 92%"></div>
+        </div>
+        <div class="fasm-meta">
+          <span>10× N54 磁吸附: <b id="tel-maf">32.0 N</b></span>
+          <span>质量: <b>488.2 g</b></span>
+        </div>
+      </div>
+    </div>
+
+    <div class="hint-footer">
+      鼠标左键旋转 · 滚轮缩放 · 右键平移（自由轨道模式下生效）
+    </div>
+  </aside>
+
+  <!-- Loading Overlay -->
+  <div id="loading-overlay">
+    <div class="loader-box">
+      <div class="spinner"></div>
+      <p>正在初始化工业油气管道 PBR 场景与 CTbot 装配体...</p>
+    </div>
+  </div>
+
+  <script type="module" src="./js/main.js"></script>
+</body>
+</html>
