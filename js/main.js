@@ -236,6 +236,9 @@ const smoothCamTarget = new THREE.Vector3(-2.0, 3.0, 2.8);
 let curYawRad = 0;
 let curPitchRad = 0.08;
 
+let firstFrame = true;
+const isSnapMode = new URLSearchParams(window.location.search).get('snap') === '1';
+
 function animate() {
   requestAnimationFrame(animate);
   const dt = Math.min(0.05, clock.getDelta());
@@ -316,8 +319,13 @@ function animate() {
     }
   }
 
-  curYawRad += (targetYaw - curYawRad) * Math.min(1, dt * 5.0);
-  curPitchRad += (targetPitch - curPitchRad) * Math.min(1, dt * 5.0);
+  if (firstFrame) {
+    curYawRad = targetYaw;
+    curPitchRad = targetPitch;
+  } else {
+    curYawRad += (targetYaw - curYawRad) * Math.min(1, dt * 5.0);
+    curPitchRad += (targetPitch - curPitchRad) * Math.min(1, dt * 5.0);
+  }
 
   // Update CTbot 5-axle articulated SGC chain + spinning wheels/gears + flexing FPC + 2-DOF gimbal!
   const pose = ctbot.updateArticulation(axleFrames, state.wheelSpinRad, curYawRad, curPitchRad, trailPts);
@@ -345,8 +353,13 @@ function animate() {
         .addScaledVector(viewRadial, 2.35)
         .add(new THREE.Vector3(0, 1.35, 0));
     }
-    smoothCamPos.lerp(desiredPos, Math.min(1, dt * 3.5));
-    smoothCamTarget.lerp(desiredTarget, Math.min(1, dt * 5.0));
+    if (firstFrame) {
+      smoothCamPos.copy(desiredPos);
+      smoothCamTarget.copy(desiredTarget);
+    } else {
+      smoothCamPos.lerp(desiredPos, Math.min(1, dt * 3.5));
+      smoothCamTarget.lerp(desiredTarget, Math.min(1, dt * 5.0));
+    }
     mainCamera.position.copy(smoothCamPos);
     controls.target.copy(smoothCamTarget);
   } else if (state.camMode === 'macro') {
@@ -367,15 +380,27 @@ function animate() {
         .addScaledVector(viewRadial, 1.25)
         .add(new THREE.Vector3(0, 0.55, 0));
     }
-    smoothCamPos.lerp(desiredPos, Math.min(1, dt * 4.5));
-    smoothCamTarget.lerp(desiredTarget, Math.min(1, dt * 6.0));
+    if (firstFrame) {
+      smoothCamPos.copy(desiredPos);
+      smoothCamTarget.copy(desiredTarget);
+    } else {
+      smoothCamPos.lerp(desiredPos, Math.min(1, dt * 4.5));
+      smoothCamTarget.lerp(desiredTarget, Math.min(1, dt * 6.0));
+    }
     mainCamera.position.copy(smoothCamPos);
     controls.target.copy(smoothCamTarget);
   } else if (state.camMode === 'overview') {
     const ovPos = new THREE.Vector3(0.5, 9.8, 12.2);
-    mainCamera.position.lerp(ovPos, Math.min(1, dt * 3.0));
-    controls.target.lerp(new THREE.Vector3(0.0, 2.2, -0.3), Math.min(1, dt * 3.0));
+    const ovTgt = new THREE.Vector3(0.0, 2.2, -0.3);
+    if (firstFrame) {
+      mainCamera.position.copy(ovPos);
+      controls.target.copy(ovTgt);
+    } else {
+      mainCamera.position.lerp(ovPos, Math.min(1, dt * 3.0));
+      controls.target.lerp(ovTgt, Math.min(1, dt * 3.0));
+    }
   }
+  firstFrame = false;
   controls.update();
 
   // Compute real live Yaw angle beta & actual rigid-link chord length verification
@@ -456,10 +481,35 @@ window.addEventListener('resize', () => {
   renderer.setSize(window.innerWidth, window.innerHeight);
 });
 
+// Optional URL query params for deep-linking scenes (e.g. ?mode=ext_flange&cam=macro&s=3.55)
+const urlParams = new URLSearchParams(window.location.search);
+const qpMode = urlParams.get('mode');
+const qpCam = urlParams.get('cam');
+const qpS = urlParams.get('s');
+if (qpMode && (qpMode === 'auto' || SCENARIOS[qpMode])) {
+  jumpToMode(qpMode);
+}
+if (qpCam && ['follow', 'macro', 'orbit', 'overview'].includes(qpCam)) {
+  state.camMode = qpCam;
+  document.querySelectorAll('#camera-buttons .btn').forEach((b) => {
+    b.classList.toggle('active', b.dataset.cam === state.camMode);
+  });
+}
+if (qpS !== null && !Number.isNaN(parseFloat(qpS))) {
+  state.s = parseFloat(qpS);
+}
+if (urlParams.get('pause') === '1') {
+  state.playing = false;
+  elBtnPlay.textContent = '继续播放';
+}
+
 // Hide loading overlay smoothly once scene is ready
 requestAnimationFrame(() => {
   const loader = document.getElementById('loading-overlay');
-  if (loader) loader.classList.add('hidden');
+  if (loader) {
+    if (isSnapMode) loader.style.display = 'none';
+    else loader.classList.add('hidden');
+  }
 });
 
 animate();
